@@ -13,6 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://assets.wuiltstore.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -285,6 +287,7 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 .adm .msg{padding:10px 12px;font-size:12.5px;margin:0 0 12px;border:1px solid var(--line)}
 .adm .msg.ok{background:#F2F7F2;border-color:#C6DBC6}
 .adm .msg.err{background:#FBF1F1;border-color:#E2C4C4}
+.adm .dbg{font-size:9.5px;color:#b0a89c;margin-top:10px;letter-spacing:.02em;direction:ltr;text-align:left}
 .adm .foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.9}
 
 .adm .tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin:0 0 14px;background:#fff}
@@ -393,18 +396,48 @@ const offPct = (a,b) => (a&&b&&b>a) ? Math.round((1-a/b)*100) : 0;
 const pick = (p) => p.sizes.find(s => s.price === minP(p)) || p.sizes[0];
 
 /* ---------- remote catalog (لوحة المنتجات) ---------- */
-function jsonp(params){
+function apiQs(params){ return ORDER_ENDPOINT + (ORDER_ENDPOINT.indexOf('?')>=0?'&':'?') + params + '&t=' + Date.now(); }
+function jsonpGet(params, ms){
   return new Promise((res,rej)=>{
+    if(!ORDER_ENDPOINT) return rej(new Error('no-endpoint'));
     const cb = 'kcb' + Math.random().toString(36).slice(2);
     const s = document.createElement('script');
     let done = false;
     const fin = (fn,v)=>{ if(done) return; done=true; try{ delete window[cb]; }catch(e){ window[cb]=undefined; } try{ s.remove(); }catch(e){} fn(v); };
     window[cb] = d => fin(res,d);
-    s.onerror = () => fin(rej,new Error('net'));
-    s.src = ORDER_ENDPOINT + (ORDER_ENDPOINT.indexOf('?')>=0?'&':'?') + params + '&callback=' + cb;
+    s.onerror = () => fin(rej,new Error('jsonp-blocked'));
+    s.src = apiQs(params) + '&callback=' + cb;
     document.head.appendChild(s);
-    setTimeout(()=>fin(rej,new Error('timeout')), 20000);
+    setTimeout(()=>fin(rej,new Error('jsonp-timeout')), ms || 20000);
   });
+}
+async function apiGet(params){
+  ADM.lastErr = '';
+  if(!ORDER_ENDPOINT){ ADM.lastErr = 'no-endpoint'; throw new Error('no-endpoint'); }
+  try{
+    let opts = {cache:'no-store'};
+    let timer = null, ctrl = null;
+    if(typeof AbortController !== 'undefined'){
+      ctrl = new AbortController(); opts.signal = ctrl.signal;
+      timer = setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, 12000);
+    }
+    const r = await fetch(apiQs(params), opts);
+    if(timer) clearTimeout(timer);
+    const txt = await r.text();
+    const j = JSON.parse(txt);
+    if(j && typeof j === 'object') return j;
+    throw new Error('bad-json');
+  }catch(e){
+    ADM.lastErr = 'fetch:' + ((e && e.message) || 'err');
+  }
+  try{
+    const j = await jsonpGet(params, 20000);
+    ADM.lastErr = '';
+    return j;
+  }catch(e2){
+    ADM.lastErr += ' / ' + ((e2 && e2.message) || 'err');
+    throw e2;
+  }
 }
 const PICKS = ['khamrah-lattafa','erba-pura','angels-share-by-kilian','tobacco-vanille-tom-ford'];
 function parseDesc(desc){
@@ -443,7 +476,7 @@ function hydrate(r){
 }
 async function loadRemote(){
   try{
-    const d = await jsonp('products=1');
+    const d = await apiGet('products=1');
     if(!d || !d.products || !d.products.length) return;
     const list = d.products.map(hydrate).filter(Boolean);
     if(!list.length) return;
@@ -824,11 +857,11 @@ async function admLoad(){
   if(ADM.loading) return;
   ADM.loading = true;
   try{
-    const d = await jsonp('products=1&all=1');
+    const d = await apiGet('products=1&all=1');
     if(d && d.products){ ADM.list = d.products; ADM.loaded = true; }
     else { ADM.msg = {t:'err', s:'مش عارف أقرا المنتجات دلوقتي.'}; }
   }catch(e){
-    ADM.msg = {t:'err', s:'النت فصل. جرّب تحدّث الصفحة.'};
+    ADM.msg = {t:'err', s:'مش قادر أوصل بالسيرفر. اتأكد من النت واضغط «تحديث»، ولو فضلت ابعت صورة الشاشة على واتساب 01070023113.'};
   }
   ADM.loading = false;
   render();
@@ -836,11 +869,12 @@ async function admLoad(){
 }
 async function admLogin(){
   const el = document.getElementById('pin');
-  const v = ((el && el.value) || '').trim();
+  const v = ((el && el.value) || ADM.pinTry || '').trim();
+  ADM.pinTry = v;
   if(!v) return admMsg('err','اكتب الرقم السري');
   ADM.busy = true; ADM.msg = null; render();
   try{
-    const d = await jsonp('pincheck=1&pin=' + encodeURIComponent(v));
+    const d = await apiGet('pincheck=1&pin=' + encodeURIComponent(v));
     ADM.busy = false;
     if(d && d.ok){
       ADM.pin = v; sessionStorage.setItem('kayan_pin', v); ADM.loaded = false; ADM.msg = null; render();
@@ -848,7 +882,9 @@ async function admLogin(){
       ADM.msg = {t:'err', s:'الرقم السري غلط.'}; render();
     }
   }catch(e){
-    ADM.busy = false; admMsg('err','مش عارف أوصل للسيرفر. جرّب تاني.');
+    ADM.busy = false;
+    ADM.msg = {t:'err', s:'مش قادر أوصل بالسيرفر. اتأكد إن النت شغال واضغط «جرّب تاني». لو المشكلة فضلت، ابعت صورة الشاشة دي على واتساب 01070023113.'};
+    render();
   }
 }
 function admOut(){
@@ -957,7 +993,9 @@ function vAdminPin(){
     <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"
       onkeydown="if(event.key==='Enter'){event.preventDefault();admLogin();}">
     ${ADM.msg? `<div class="msg ${ADM.msg.t}">${esc(ADM.msg.s)}</div>` : ''}
-    <button class="btn" style="margin-top:14px;width:100%" onclick="admLogin()" ${ADM.busy?'disabled':''}>${ADM.busy?'بيتحقق…':'دخول'}</button>
+    ${(ADM.msg && ADM.msg.t==='err')? `<button class="mini" style="width:100%;margin-bottom:8px" onclick="admLogin()">جرّب تاني</button>` : ''}
+    <button class="btn" style="margin-top:6px;width:100%" onclick="admLogin()" ${ADM.busy?'disabled':''}>${ADM.busy?'بيحاول…':'دخول'}</button>
+    ${ADM.lastErr? `<div class="dbg">كود المشكلة: ${esc(ADM.lastErr).slice(0,90)}</div>` : ''}
   </div>`, true);
 }
 function vAdminList(){
@@ -1045,7 +1083,7 @@ async function admLoadOrders(){
   if(ADM.oloading) return;
   ADM.oloading = true;
   try{
-    const d = await jsonp('orders=1&pin=' + encodeURIComponent(ADM.pin));
+    const d = await apiGet('orders=1&pin=' + encodeURIComponent(ADM.pin));
     if(d && d.ok){ ADM.orders = d.orders || []; ADM.oloaded = true; }
     else if(d && d.error === 'pin'){ ADM.pin=''; sessionStorage.removeItem('kayan_pin'); ADM.loaded=false; ADM.oloaded=false; }
     else { ADM.msg = {t:'err', s:'مش عارف أقرا الأوردرات.'}; }
