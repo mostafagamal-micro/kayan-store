@@ -2195,6 +2195,23 @@ function bHandle(text){
 /* تشغيل */
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bBuild);
 else bBuild();
+
+/* ---------- تحديث النسخة للناس على طول ---------- */
+(function(){
+  var BUILD = '20270102a';
+  try{ window.KAYAN_BUILD = BUILD; }catch(e){}
+  try{
+    fetch('version.json?t=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.text() : ''; })
+      .then(function(txt){
+        var v = String(txt||'').trim();
+        if(!v || v === BUILD) return;
+        try{ if(sessionStorage.getItem('kayan_reload') === v) return; sessionStorage.setItem('kayan_reload', v); }catch(e){}
+        location.replace(location.pathname + '?v=' + encodeURIComponent(v) + (location.hash||''));
+      })
+      .catch(function(){});
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
