@@ -1789,6 +1789,7 @@ function bBuild(){
     '</div>';
   document.body.appendChild(p);
 
+  try{ bTtsInit(); }catch(e){ console.warn('[kayan bot] tts init failed', e && e.message); }
   document.getElementById('botClose').onclick = bClose;
   document.getElementById('botSend').onclick = function(){ const el=document.getElementById('botInput'); bUser(el.value); el.value=''; };
   document.getElementById('botInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); bUser(this.value); this.value=''; } });
@@ -1851,27 +1852,106 @@ function bUser(text){
 }
 
 /* ---------- صوت ---------- */
-function bSpeak(text){
-  if(!BOT.voice || !('speechSynthesis' in window)) return;
+const BOT_TTS = { voices:[], waiters:[], warned:false, broken:false };
+function bTtsLoad(){
+  if(!('speechSynthesis' in window)){ console.warn('[kayan bot] speechSynthesis مش موجود في المتصفح ده'); return; }
+  try{ BOT_TTS.voices = window.speechSynthesis.getVoices() || []; }catch(e){ BOT_TTS.voices = []; }
+  console.log('[kayan bot] الأصوات المتاحة:', BOT_TTS.voices.length, '|', BOT_TTS.voices.map(function(v){ return v.lang; }).join(', '));
+  const w = BOT_TTS.waiters.splice(0);
+  w.forEach(function(fn){ try{ fn(); }catch(e){} });
+}
+function bTtsInit(){
+  if(!('speechSynthesis' in window)){ console.warn('[kayan bot] speechSynthesis مش موجود'); return; }
+  bTtsLoad();
+  try{ window.speechSynthesis.addEventListener('voiceschanged', bTtsLoad); }
+  catch(e){ window.speechSynthesis.onvoiceschanged = bTtsLoad; }
+  setTimeout(bTtsLoad, 600);
+  setTimeout(bTtsLoad, 1600);
+}
+function bTtsAll(){
+  let vs = (BOT_TTS.voices && BOT_TTS.voices.length) ? BOT_TTS.voices : [];
+  if(!vs.length && 'speechSynthesis' in window){
+    try{ vs = window.speechSynthesis.getVoices() || []; }catch(e){ vs = []; }
+  }
+  return vs;
+}
+function bTtsVoice(){
+  const vs = bTtsAll();
+  if(!vs.length) return null;
+  const pick = function(re){
+    for(let i=0;i<vs.length;i++){ if(re.test(String(vs[i].lang||'').replace('_','-'))) return vs[i]; }
+    return null;
+  };
+  return pick(/^ar-eg/i) || pick(/^ar-sa/i) || pick(/^ar/i) || null;
+}
+function bTtsWait(ms){
+  return new Promise(function(res){
+    if(bTtsAll().length) return res(true);
+    let done=false;
+    const fin=function(v){ if(done) return; done=true; res(v); };
+    BOT_TTS.waiters.push(function(){ fin(true); });
+    setTimeout(function(){ fin(bTtsAll().length>0); }, ms);
+  });
+}
+function bTtsWarn(kind){
+  console.warn('[kayan bot] الصوت مش هيشتغل — السبب:', kind, '| عدد الأصوات:', bTtsAll().length,
+    '| فيها عربي؟', !!bTtsVoice());
+  if(BOT_TTS.warned) return;
+  BOT_TTS.warned = true;
+  const msg = (kind==='noar')
+    ? 'الصوت مش متاح على الجهاز ده (مفيش صوت عربي). لو عايز تسمعني: إعدادات أندرويد ← اللغة والإدخال ← تحويل النص لكلام ← نزّل العربية. وأنا معاك كتابة عادي.'
+    : 'الصوت مش راضي يشتغل على المتصفح ده — أنا معاك كتابة عادي.';
+  bPush('bot', esc(msg));
+  BOT.voice = false;
+  try{ localStorage.setItem('kayan_bot_voice','0'); }catch(e){}
+  const btn=document.getElementById('botVoice'); if(btn) btn.textContent='🔇';
+}
+function bSpoken(text){
+  let t = String(text||'');
+  t = t.replace(/\bKY\b/gi, 'كيه واي');
+  Object.keys(BOT_BRAND_AR_NAME).forEach(function(en){
+    const re = new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+    t = t.replace(re, BOT_BRAND_AR_NAME[en]);
+  });
+  (PRODUCTS||[]).forEach(function(p){
+    if(!p.brand) return;
+    const re = new RegExp(p.brand.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+    t = t.replace(re, bBrandAr(p));
+  });
+  t = t.replace(/[A-Za-z]+/g, ' ');
+  t = t.replace(/ج\.م/g, 'جنيه').replace(/×/g, '،').replace(/[•·✅👋✨🙏😅٪%]/g, ' ');
+  t = ar(t);
+  return t.replace(/\s+/g, ' ').trim();
+}
+async function bSpeak(text){
+  if(!BOT.voice) return;
+  if(!('speechSynthesis' in window)){ bTtsWarn('error'); return; }
+  const t = bSpoken(bStrip(text)).slice(0,300);
+  if(!t) return;
+  await bTtsWait(1400);
+  const v = bTtsVoice();
+  if(!v){ bTtsWarn('noar'); return; }
   try{
-    const t = bStrip(text).replace(/[•✅👋🎁✨]/g,' ').slice(0,300);
-    if(!t) return;
-    window.speechSynthesis.cancel();
+    const ss = window.speechSynthesis;
+    ss.cancel();
     const u = new SpeechSynthesisUtterance(t);
-    u.lang = 'ar-EG'; u.rate = 0.98; u.pitch = 1;
-    const vs = window.speechSynthesis.getVoices() || [];
-    const arv = vs.filter(function(x){ return /^ar/i.test(x.lang); })[0];
-    if(arv) u.voice = arv;
-    window.speechSynthesis.speak(u);
-  }catch(e){}
+    u.voice = v; u.lang = String(v.lang||'ar-EG').replace('_','-'); u.rate = 0.98; u.pitch = 1;
+    u.onerror = function(ev){ console.warn('[kayan bot] tts error:', ev && ev.error); if(!BOT_TTS.broken){ BOT_TTS.broken = true; } };
+    setTimeout(function(){
+      try{ ss.speak(u); }catch(e){ console.warn('[kayan bot] speak failed:', e && e.message); bTtsWarn('error'); }
+    }, 60);
+  }catch(e){ console.warn('[kayan bot] speak failed:', e && e.message); bTtsWarn('error'); }
 }
 function bStopSpeak(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
 function bToggleVoice(){
   BOT.voice = !BOT.voice;
   try{ localStorage.setItem('kayan_bot_voice', BOT.voice?'1':'0'); }catch(e){}
   const b = document.getElementById('botVoice'); if(b) b.textContent = BOT.voice?'🔊':'🔇';
-  if(!BOT.voice) bStopSpeak();
-  else bSay('الصوت شغال.', {speak:false});
+  if(!BOT.voice){ bStopSpeak(); }
+  else {
+    bSay('الصوت شغال.', {speak:false});
+    setTimeout(function(){ if(!bTtsVoice()) bSay('مفيش صوت عربي على الجهاز ده — جرّب تنزّل العربية من إعدادات أندرويد.', {speak:false}); }, 500);
+  }
 }
 function bVoiceResult(txt){
   BOT.listening = false;
@@ -1951,7 +2031,7 @@ function bShowResults(list, budgetMiss, q){
   bSay(intro);
   const box = list.slice(0, BOT.shown).map(bCard).join('');
   bPush('bot', box);
-  bSpeak(list[0].ar + '، ' + list[0].brand);
+  bSpeak(list[0].ar + '، ' + bBrandAr(list[0]));
   const chips = [{label:'شوف غيرهم'}];
   if(list.length>BOT.shown) chips.push({label:'وريني كمان',send:'وريني كمان'});
   chips.push({label:'السلة'});
@@ -2198,7 +2278,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270102a';
+  var BUILD = '20270102c';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
