@@ -1935,7 +1935,7 @@ function bReset(){
 }
 function bCard(p){
   const s = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; })[0];
-  return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b><i>'+esc(bBrandAr(p))+'</i>'+
+  return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b>'+(bBrandAr(p)===p.ar?'':'<i>'+esc(bBrandAr(p))+'</i>')+
     '<span>'+ar(s.ml)+' مل · '+bmoney(s.price)+'</span></div>'+
     '<button type="button" data-act="pick" data-slug="'+esc(p.slug)+'">اختار</button></div>';
 }
@@ -1971,7 +1971,13 @@ function bCheaper(){
   if(!all.length){ bSay('تحب أوريك إيه؟'); bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'أرخص حاجة'}]); return; }
   const shownMin = Math.min.apply(null, all.slice(0,BOT.shown).map(minP));
   const cheaper = all.filter(function(p){ return minP(p) < shownMin; }).sort(function(a,b){ return minP(a)-minP(b); });
-  if(!cheaper.length){ bSay('دول أرخص اللي عندنا في الطلب ده.'); return; }
+  if(!cheaper.length){
+    const cheapest = all.slice().sort(function(a,b){ return minP(a)-minP(b); }).slice(0,3);
+    bSay('دول أرخص اللي عندنا:');
+    bPush('bot', cheapest.map(bCard).join(''));
+    bSetChips([{label:'شوف غيرهم'},{label:'السلة'}]);
+    return;
+  }
   BOT.results = cheaper; BOT.shown = Math.min(3, cheaper.length);
   bSay('دول أرخص:');
   bPush('bot', cheaper.slice(0,3).map(bCard).join(''));
@@ -1983,7 +1989,7 @@ function bPick(slug){
   const sizes = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; });
   bSay(p.ar+' — المقاسات المتاحة:');
   bPush('bot', '<div class="bsz">'+sizes.map(function(s){
-    return '<button type="button" data-act="size" data-slug="'+esc(p.slug)+'" data-ml="'+s.ml+'">'+ar(s.ml)+' مل · '+money(s.price)+'</button>';
+    return '<button type="button" data-act="size" data-slug="'+esc(p.slug)+'" data-ml="'+s.ml+'">'+ar(s.ml)+' مل · '+bmoney(s.price)+'</button>';
   }).join('')+'</div>');
   BOT.step = 'size';
 }
@@ -2125,7 +2131,11 @@ function bHandle(text){
     bSetChips([{label:'عايز عطر'},{label:'السلة'}]);
     return;
   }
-  if(/^(اهلا|أهلا|هاي|هلا|السلام|سلام|هاي)$/.test(t) || /ازيك|عامل ايه/.test(t)){ bSay('أهلاً 👋 عايز عطر لإيه؟'); bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'حاجة للشغل'}]); return; }
+  if(bAny(toks,['السلام','سلام','هاي','هلا','اهلا','مرحبا','ازيك','هاي','صباح','مساء'])){
+    bSay('وعليكم السلام 👋 أهلاً بيك. عايز عطر لإيه؟');
+    bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'حاجة للشغل'},{label:'أرخص حاجة'}]);
+    return;
+  }
 
   /* موافقة على المتابعة */
   if(BOT.step==='confirmAdd'){
@@ -2133,7 +2143,8 @@ function bHandle(text){
     if(/كمل|ايوه|ايوة|تمام|موافق|يلا|اكد|ماشي|اوك/.test(t) && Cart.count()>0){ bStartOrder(); return; }
   }
   if(BOT.step==='choose'){
-    if(/غالي|غاليه|مش عاجبني|مش حلوه|اللي بعده|بعده|حاجه تانيه|حاجه تانية/.test(t)){ bCheaper(); return; }
+    if(/اللي بعده|بعده|حاجه تانيه|حاجه تانية|تاني/.test(t)){ bMore(); return; }
+    if(/غالي|غاليه|مش عاجبني|مش حلوه|مش عاجب/.test(t)){ bCheaper(); return; }
     if(/^(ايوه|ايوة|تمام|ماشي|اوك)$/.test(t)){ bSay('دوس «اختار» على اللي عجبك.'); return; }
     if(/غيرهم|غير|كمان|تاني|وريني/.test(t)){ bMore(); return; }
   }
