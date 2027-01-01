@@ -1926,9 +1926,8 @@ function bReset(){
 }
 function bCard(p){
   const s = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; })[0];
-  const disc = (s.compare && s.compare>s.price) ? ' <s style="color:#a9a29a">'+money(s.compare)+'</s>' : '';
   return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b><i>'+esc(p.brand)+'</i>'+
-    '<span>'+ar(s.ml)+' مل · '+money(s.price)+disc+'</span></div>'+
+    '<span>'+ar(s.ml)+' مل · '+money(s.price)+'</span></div>'+
     '<button type="button" data-act="pick" data-slug="'+esc(p.slug)+'">اختار</button></div>';
 }
 function bShowResults(list, budgetMiss, q){
