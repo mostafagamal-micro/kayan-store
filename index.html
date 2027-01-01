@@ -325,6 +325,7 @@ const GOVS = ["الإسكندرية","القاهرة","الجيزة","القلي
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const money = n => new Intl.NumberFormat('en-US').format(Math.round(n)) + ' ج.م';
 const bySlug = s => PRODUCTS.find(p => p.slug === s);
 const minP = p => Math.min(...p.sizes.map(s => s.price));
@@ -388,7 +389,7 @@ function vHome(){
     const s = pick(p), off = offPct(s.price, s.compare);
     return `<a class="card rv" href="#/p/${p.slug}" style="transition-delay:${(i%4)*60}ms">
       <div class="ph"><img src="${esc(p.img)}" alt="${esc(p.ar)}" loading="${i<4?'eager':'lazy'}" width="640" height="800">
-        ${off?`<span class="tag">−${off}%</span>`:''}
+        ${off?`<span class="tag">${ar(off)}٪</span>`:''}
         ${p.pick?`<span class="tag gold" style="inset-inline-start:auto;inset-inline-end:10px">اختيار كيان</span>`:''}
       </div>
       <div class="br">${esc(p.brand)}</div>
@@ -469,7 +470,7 @@ function vProduct(slug){
         <div class="price">
           <span class="now" id="pNow">${money(first.price)}</span>
           <s id="pOld" class="${first.compare?'':'hide'}">${first.compare?money(first.compare):''}</s>
-          <span class="off ${offPct(first.price,first.compare)?'':'hide'}" id="pOff">−${offPct(first.price,first.compare)}%</span>
+          <span class="off ${offPct(first.price,first.compare)?'':'hide'}" id="pOff">${ar(offPct(first.price,first.compare))}٪</span>
         </div>
         <div style="font-size:10.5px;letter-spacing:.14em;color:var(--muted)" id="pPerMl">سعر المليلتر ${(first.price/first.ml).toFixed(1)} ج.م</div>
 
@@ -516,7 +517,7 @@ function pickSize(btn, ml){
   const s = p.sizes.find(x=>x.ml===ml);
   $('#pNow').textContent = money(s.price);
   const o=$('#pOld'), f=$('#pOff');
-  if(s.compare && s.compare>s.price){ o.textContent=money(s.compare); o.classList.remove('hide'); f.textContent='−'+offPct(s.price,s.compare)+'%'; f.classList.remove('hide'); }
+  if(s.compare && s.compare>s.price){ o.textContent=money(s.compare); o.classList.remove('hide'); f.textContent=ar(offPct(s.price,s.compare))+'٪'; f.classList.remove('hide'); }
   else { o.classList.add('hide'); f.classList.add('hide'); }
   $('#pPerMl').textContent = 'سعر المليلتر ' + (s.price/s.ml).toFixed(1) + ' ج.م';
   const bp=$('#barP'); if(bp){ bp.firstChild.textContent = money(s.price); $('#barS').textContent = s.ml + ' مل'; }
@@ -558,8 +559,8 @@ function vCart(){
     ${items}
     <div class="sum">
       <div class="r"><span>المجموع</span><span>${money(t.sub)}</span></div>
-      ${t.bundleOn?`<div class="r" style="color:#1f7a45"><span>خصم اشتري ${BUNDLE_QTY} (−${BUNDLE_PCT}%)</span><span>− ${money(t.bundle)}</span></div>`:''}
-      ${promo?`<div class="r" style="color:#1f7a45"><span>كود ${promo.code} (−${promo.pct}%)</span><span>− ${money(t.promoOff)}</span></div>`:''}
+      ${t.bundleOn?`<div class="r" style="color:#1f7a45"><span>اشتري ${ar(BUNDLE_QTY)} ووفّر ${ar(BUNDLE_PCT)}٪</span><span>خصم ${money(t.bundle)}</span></div>`:''}
+      ${promo?`<div class="r" style="color:#1f7a45"><span>كود ${promo.code} — خصم ${ar(promo.pct)}٪</span><span>خصم ${money(t.promoOff)}</span></div>`:''}
       <div class="r"><span>الشحن</span><span>${t.sub>=FREE_OVER?'مجاني':'حسب المحافظة'}</span></div>
       <div class="r tot"><span>الإجمالي</span><span>${money(t.total)}</span></div>
       <div class="promo">
@@ -607,8 +608,8 @@ function vCheckout(){
       <div class="paysum">
         <h3>ملخص الأوردر</h3>
         ${items}
-        ${t.bundleOn?`<div class="li" style="color:#1f7a45"><span>خصم اشتري ${BUNDLE_QTY}</span><span>− ${money(t.bundle)}</span></div>`:''}
-        ${promo?`<div class="li" style="color:#1f7a45"><span>كود ${promo.code}</span><span>− ${money(t.promoOff)}</span></div>`:''}
+        ${t.bundleOn?`<div class="li" style="color:#1f7a45"><span>اشتري ${ar(BUNDLE_QTY)} ووفّر ${ar(BUNDLE_PCT)}٪</span><span>خصم ${money(t.bundle)}</span></div>`:''}
+        ${promo?`<div class="li" style="color:#1f7a45"><span>كود ${promo.code} — خصم ${ar(promo.pct)}٪</span><span>خصم ${money(t.promoOff)}</span></div>`:''}
         <div class="li"><span>الشحن</span><span>${t.sub>=FREE_OVER?'مجاني':'حسب المحافظة'}</span></div>
         <div class="tot"><span>الإجمالي</span><span>${money(t.total)}</span></div>
       </div>
