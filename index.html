@@ -1663,6 +1663,16 @@ const BOT_FAM = {
   'جلد':['جلد','جلدي'],
   'لافندر':['لافندر','خزامي']
 };
+const BOT_BRAND_AR = {
+  'dior':['ديور'], 'lattafa':['لطافه','لطافة','لتافه','لطافا'], 'xerjoff':['زيرجوف','سيرجوف','كسيرجوف'],
+  'lacoste':['لاكوست','لاكست'], 'rabanne':['رابان','رابانه','باكو'], 'burberry':['بربري','بربيري'],
+  'tom':['توم فورد','توم'], 'louis':['لويس فيتون','فيتون'], 'parfums':['مارلي','بارفوم دي مارلي'],
+  'clive':['كلايف','كلايف كريستيان'], 'essential':['اسنشيال','اسنشيال بارفوم'], 'giardini':['جيارديني','توسكانا'],
+  'arabian':['العربيه للعود','عربي عود','عربيان عود'], 'jacques':['بوجارت','جاك بوجارت'], 'nautica':['نوتيكا'],
+  'tommy':['تومي','هيلفيغر'], 'kilian':['كيليان','كيلين'], 'rosendo':['روسيندو','ماتيو']
+};
+const BOT_OFF = ['مطعم','اكل','اكله','كوره','مباره','مباراه','سياسه','موبايل','لاب','سياره','عربيه','ايجار','وظيفه',
+  'مستشفي','دكتور','طيران','فندق','بنك','قرض','كورس','دراسه','شات جي بي تي','مسلسل','فيلم','اغنيه','لعبه'];
 const BOT_YES = ['ايوة','ايوه','ايوو','نعم','تمام','ماشي','اوك','اوكي','يلا','كمل','كمّل','موافق','اه','اكيد','طبعا','اكيده'];
 const BOT_NO  = ['لا','لاء','مش','مش دلوقتي','بعدين','خلاص','مش عايز','مش عايزه','لأ'];
 
@@ -1683,13 +1693,26 @@ function bUnderstand(text){
     if(n2.length) q.budget = Math.max.apply(null, n2);
   }
   if(/ارخص|رخيص|اقل سعر|ارخص حاجه/.test(t)) q.cheap = true;
-  // براند
+  // براند (بالعربي أو بالإنجليزي)
   const latin = (String(text).toLowerCase().match(/[a-z]{3,}/g)||[]);
   PRODUCTS.forEach(function(p){
-    const b = bNorm(p.brand||'').split(' ')[0];
-    if(!b) return;
-    if(toks.indexOf(b)>=0 || latin.indexOf(b)>=0) q.brand = p.brand;
-    if(!q.brand && (toks.indexOf(bNorm(p.ar))>=0)) q.brand = p.brand;
+    if(q.brand) return;
+    const bkey = bNorm(p.brand||'').split(' ')[0];
+    if(!bkey) return;
+    if(toks.indexOf(bkey)>=0 || latin.indexOf(bkey)>=0){ q.brand = p.brand; return; }
+    const al = BOT_BRAND_AR[bkey] || [];
+    for(let i=0;i<al.length;i++){ if(t.indexOf(bNorm(al[i]))>=0){ q.brand = p.brand; return; } }
+    if(toks.indexOf(bNorm(p.ar))>=0) q.brand = p.brand;
+  });
+  // ذكر اسم عطر
+  q.nameHit = false;
+  (q.toks||[]).forEach(function(w){
+    if(q.nameHit || w.length<3) return;
+    PRODUCTS.some(function(p){
+      const nm = bNorm((p.ar||'')+' '+(p.en||'')).split(' ');
+      if(nm.indexOf(w)>=0){ q.nameHit = true; return true; }
+      return false;
+    });
   });
   return q;
 }
@@ -2093,13 +2116,22 @@ function bHandle(text){
 
   /* فهم الطلب وترشيح */
   const q = bUnderstand(raw);
-  if(q.cat || q.budget || q.occ || q.fam.length || q.brand || q.cheap){
+  if(q.cat || q.budget || q.occ || q.fam.length || q.brand || q.cheap || q.nameHit){
     BOT.q = q;
     const r = bRank(q);
     let list = r.list;
     if(q.cheap) list = list.slice().sort(function(a,b){ return minP(a)-minP(b); });
     if(q.budget && !r.budgetMiss && !list.length) r.budgetMiss = true;
     bShowResults(list, r.budgetMiss, q);
+    return;
+  }
+
+  if(/^واتساب$/.test(t)){ try{ window.open('https://wa.me/'+WA,'_blank'); }catch(e){} bSay('فتحتلك واتساب.', {speak:false}); return; }
+
+  /* كلام برّه المتجر */
+  if(bAny(toks, BOT_OFF)){
+    bSay('أنا مساعد المتجر هنا للعطور بس 🙂 لو محتاج حاجة تانية، كلّمنا على واتساب.');
+    bSetChips([{label:'واتساب'},{label:'عايز عطر'}]);
     return;
   }
 
