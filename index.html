@@ -324,9 +324,6 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 .adm .oa select{padding:9px 8px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;border-radius:2px;width:100%}
 .adm .oa .mini{text-align:center;text-decoration:none;color:var(--ink)}
 body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
-</style>
-</head>
-
 /* ---------- chat bot ---------- */
 .bot-fab{position:fixed;inset-inline-end:16px;bottom:86px;z-index:90;width:52px;height:52px;border-radius:50%;
   background:var(--ink);color:var(--gold2);display:grid;place-items:center;box-shadow:0 8px 24px rgba(18,16,14,.3);
@@ -370,6 +367,8 @@ body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
 .bot-in button.mic{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .bot-in button.mic.on{background:#b3261e;color:#fff;border-color:#b3261e;animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}50%{box-shadow:0 0 0 8px rgba(179,38,30,0)}}
+</style>
+</head>
 <body>
 <header class="site" id="hdr">
   <div class="wrap hd">
@@ -1893,7 +1892,7 @@ function bCard(p){
   const s = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; })[0];
   const disc = (s.compare && s.compare>s.price) ? ' <s style="color:#a9a29a">'+money(s.compare)+'</s>' : '';
   return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b><i>'+esc(p.brand)+'</i>'+
-    '<span>'+esc(catOf(p))+' · من '+money(s.price)+' ('+ar(s.ml)+' مل)'+disc+'</span></div>'+
+    '<span>'+esc(catOf(p))+' · '+ar(s.ml)+' مل · '+money(s.price)+disc+'</span></div>'+
     '<button type="button" data-act="pick" data-slug="'+esc(p.slug)+'">اختار</button></div>';
 }
 function bShowResults(list, budgetMiss, q){
