@@ -185,6 +185,10 @@ header.site.dark .brand,header.site.dark .ico{color:#fff}
 .promo input{flex:1;border:1px solid var(--line);background:#fff;padding:11px 12px;font-family:inherit;font-size:13px;letter-spacing:.1em}
 .promo button{border:1px solid var(--ink);padding:0 16px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 .promo .ok{color:#1f7a45;font-size:11.5px;margin-top:8px;letter-spacing:.06em}
+.searchbox{position:relative;margin-top:14px}
+.searchbox input{width:100%;padding:14px 46px 14px 14px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:16px;color:var(--ink)}
+.searchbox input:focus{outline:none;border-color:var(--gold)}
+.searchbox svg{position:absolute;inset-inline-start:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#4a443d;margin-bottom:7px;font-weight:600}
 .field input,.field select,.field textarea{width:100%;padding:13px 12px;border:1px solid var(--line);background:#fff;
@@ -261,8 +265,11 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
     </button>
     <a href="#/" class="brand">كيان<i>KAYAN</i></a>
     <div class="sp"></div>
-    <a href="#/track" class="ico" aria-label="تتبع أوردر">
+    <a href="#/search" class="ico" aria-label="بحث">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    </a>
+    <a href="#/track" class="ico" aria-label="تتبع أوردر">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>
     </a>
     <a href="#/cart" class="ico" aria-label="السلة">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -275,6 +282,7 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
   <button class="x" onclick="toggleMenu(0)" aria-label="إغلاق">✕</button>
   <span class="lbl" style="margin-bottom:18px">كيان — دار عطور</span>
   <a href="#/" onclick="toggleMenu(0)">المجموعة</a>
+  <a href="#/search" onclick="toggleMenu(0)">ابحث عن عطر</a>
   <a href="#/track" onclick="toggleMenu(0)">تتبّع أوردر</a>
   <a href="#/page/shipping" onclick="toggleMenu(0)">الشحن</a>
   <a href="#/page/returns" onclick="toggleMenu(0)">الاستبدال والاسترجاع</a>
@@ -423,6 +431,52 @@ function initReveal(){
   if (io) io.disconnect();
   io = new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {rootMargin:'0px 0px -8% 0px', threshold:.08});
   $$('.rv').forEach(el=>io.observe(el));
+}
+
+
+/* ---------- search ---------- */
+const norm = s => String(s||'').toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+  .replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
+function findProducts(q){
+  const nq = norm(q);
+  if(!nq) return [];
+  const words = nq.split(' ');
+  return PRODUCTS.filter(p => {
+    const alias = p.brand === 'Arabian Oud' ? 'عود عربي' : (p.brand === 'Tom Ford' ? 'توم فورد' : '');
+    const hay = norm(p.ar + ' ' + p.en + ' ' + p.brand + ' ' + alias);
+    return words.every(w => hay.includes(w));
+  });
+}
+function vSearch(){
+  return `<div class="wrap page">
+    <span class="lbl">بحث</span>
+    <h1 style="margin-top:6px">دوّر على عطرك</h1>
+    <div class="sub">بالعربي أو الإنجليزي — بالاسم أو اسم الماركة</div>
+    <div class="searchbox">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input id="sq" type="search" placeholder="مثال: خمرة، Khamrah، Lattafa" oninput="doSearch()" autocomplete="off">
+    </div>
+    <div id="sres" class="grid" style="margin-top:22px"></div>
+    <p id="sempty" style="color:var(--muted);font-size:12.5px;letter-spacing:.06em;padding:18px 0">اكتب اسم العطر أو الماركة.</p>
+  </div>`;
+}
+function doSearch(){
+  const q = $('#sq') ? $('#sq').value : '';
+  const res = findProducts(q);
+  const box = $('#sres'), empty = $('#sempty');
+  if(!box) return;
+  if(!norm(q)){ box.innerHTML=''; empty.style.display='block'; empty.textContent='اكتب اسم العطر أو الماركة.'; return; }
+  if(!res.length){ box.innerHTML=''; empty.style.display='block'; empty.textContent='مفيش عطر بالاسم ده. جرّب اسم الماركة، أو اتفرج على المجموعة كلها.'; return; }
+  empty.style.display='none';
+  box.innerHTML = res.map(p => {
+    const s = pick(p);
+    return `<a class="card" href="#/p/${p.slug}">
+      <div class="ph"><img src="${esc(p.img)}" alt="${esc(p.ar)}" loading="lazy"></div>
+      <div class="br">${esc(p.brand)}</div><h3>${esc(p.ar)}</h3>
+      <div class="pr">${money(s.price)} <em>${s.ml} مل</em></div></a>`;
+  }).join('');
 }
 
 /* ---------- home ---------- */
@@ -829,6 +883,7 @@ function render(){
   else if(h==='#/checkout'){ html = vCheckout(); title='الأوردر — كيان'; }
   else if(h.startsWith('#/done/')){ html = vDone(h.slice(7)); title='تم الأوردر — كيان'; }
   else if(h==='#/track'){ html = vTrack(); title='تتبّع أوردر — كيان'; }
+  else if(h==='#/search'){ html = vSearch(); title='بحث — كيان'; }
   else if(h.startsWith('#/page/')){ html = vPolicy(h.slice(7)); title='كيان'; }
   else html = vHome();
 
