@@ -233,6 +233,8 @@ footer.site .brand{color:var(--ivory);font-size:34px}
 footer.site .cols{display:grid;gap:26px}
 footer.site .lk{display:grid;gap:10px;font-size:12px;letter-spacing:.1em;color:rgba(246,241,231,.7)}
 footer.site .lk a:hover{color:var(--gold2)}
+footer.site .adm-lk{color:rgba(246,241,231,.2);font-size:9.5px;letter-spacing:.14em;transition:color .3s}
+footer.site .adm-lk:hover{color:rgba(246,241,231,.6)}
 footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;padding-top:16px;font-size:10px;
   letter-spacing:.14em;color:rgba(246,241,231,.45);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .onprod .waf,.onflow .waf{display:none}
@@ -363,7 +365,7 @@ body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
         <span style="color:rgba(246,241,231,.45)">الدفع عند الاستلام</span>
       </div>
     </div>
-    <div class="cr"><span>© <span id="yr"></span> كيان — جميع الحقوق محفوظة</span><span>صُنع في مصر</span></div>
+    <div class="cr"><span>© <span id="yr"></span> كيان — جميع الحقوق محفوظة</span><span>صُنع في مصر</span><a href="#/admin" class="adm-lk">إدارة المتجر</a></div>
   </div>
 </footer>
 
@@ -939,14 +941,14 @@ function admTabs(){
     <button class="${t==='orders'?'on':''}" onclick="ADM.tab='orders';ADM.msg=null;render()">الأوردرات</button>
   </div>`;
 }
-function admShell(inner, noHead){
+function admShell(inner, noFoot){
   return `<div class="adm">
     <span class="lbl">إدارة المتجر</span>
     <h1>${(ADM.tab||'products')==='orders' ? 'الأوردرات' : 'المنتجات'}</h1>
     <p class="sub">${(ADM.tab||'products')==='orders' ? 'كل الطلبات اللي جاية من المتجر، وحالتها.' : 'ضيف أو عدّل أو شيل أي عطر. التغيير بيظهر في المتجر على طول.'}</p>
     ${ADM.pin? admTabs() : ''}
     ${inner}
-    <div class="foot">إزاي تضيف عطر: اضغط «+ عطر جديد»، اكتب الاسم والسعر وحط لينك الصورة، وبعدين «حفظ المنتج» — العطر هيظهر في المتجر والبحث في أقل من دقيقة.</div>
+    ${noFoot? '' : `<div class="foot">إزاي تضيف عطر: اضغط «+ عطر جديد»، اكتب الاسم والسعر وحط لينك الصورة، وبعدين «حفظ المنتج» — العطر هيظهر في المتجر والبحث في أقل من دقيقة.</div>`}
   </div>`;
 }
 function vAdminPin(){
@@ -956,7 +958,7 @@ function vAdminPin(){
       onkeydown="if(event.key==='Enter'){event.preventDefault();admLogin();}">
     ${ADM.msg? `<div class="msg ${ADM.msg.t}">${esc(ADM.msg.s)}</div>` : ''}
     <button class="btn" style="margin-top:14px;width:100%" onclick="admLogin()" ${ADM.busy?'disabled':''}>${ADM.busy?'بيتحقق…':'دخول'}</button>
-  </div>`);
+  </div>`, true);
 }
 function vAdminList(){
   const rows = ADM.list.map(p=>{
