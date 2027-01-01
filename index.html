@@ -356,7 +356,7 @@ body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
 .bcard .bi{flex:1;min-width:0}
 .bcard b{display:block;font-family:var(--serif);font-size:14.5px;line-height:1.3}
 .bcard i{font-style:normal;font-size:9px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
-.bcard span{display:block;font-size:11.5px;color:#4a443d;margin-top:2px}
+.bcard span{display:block;font-size:11.5px;color:#4a443d;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bcard button{font-size:11px;padding:8px 11px;background:var(--ink);color:var(--ivory);border-radius:8px;white-space:nowrap;flex:none}
 .bsz{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .bsz button{font-size:11px;padding:7px 10px;border:1px solid var(--line);background:#fff;border-radius:8px}
@@ -1928,7 +1928,7 @@ function bCard(p){
   const s = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; })[0];
   const disc = (s.compare && s.compare>s.price) ? ' <s style="color:#a9a29a">'+money(s.compare)+'</s>' : '';
   return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b><i>'+esc(p.brand)+'</i>'+
-    '<span>'+esc(catOf(p))+' · '+ar(s.ml)+' مل · '+money(s.price)+disc+'</span></div>'+
+    '<span>'+ar(s.ml)+' مل · '+money(s.price)+disc+'</span></div>'+
     '<button type="button" data-act="pick" data-slug="'+esc(p.slug)+'">اختار</button></div>';
 }
 function bShowResults(list, budgetMiss, q){
