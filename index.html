@@ -506,7 +506,8 @@ async function loadRemote(){
     if(!list.length) return;
     PRODUCTS = list;
     const h = location.hash || '#/';
-    if((h==='#/' || h==='#/search') && window.scrollY < 80) render();
+    const onGrid = (h==='#/' || h==='#/search' || h.indexOf('#/p/')===0);
+    if(onGrid && window.scrollY < 140){ const y = window.scrollY; render(); if(y) window.scrollTo(0, y); }
   }catch(e){}
 }
 function go(h){ location.hash = h; }
