@@ -1852,7 +1852,8 @@ function bUser(text){
 }
 
 /* ---------- صوت ---------- */
-const BOT_TTS = { voices:[], waiters:[], warned:false, broken:false };
+const BOT_TTS = { voices:[], waiters:[], warned:false, ok:false };
+
 function bTtsLoad(){
   if(!('speechSynthesis' in window)){ console.warn('[kayan bot] speechSynthesis مش موجود في المتصفح ده'); return; }
   try{ BOT_TTS.voices = window.speechSynthesis.getVoices() || []; }catch(e){ BOT_TTS.voices = []; }
@@ -1861,12 +1862,12 @@ function bTtsLoad(){
   w.forEach(function(fn){ try{ fn(); }catch(e){} });
 }
 function bTtsInit(){
-  if(!('speechSynthesis' in window)){ console.warn('[kayan bot] speechSynthesis مش موجود'); return; }
+  if(!('speechSynthesis' in window)) return;
   bTtsLoad();
   try{ window.speechSynthesis.addEventListener('voiceschanged', bTtsLoad); }
   catch(e){ window.speechSynthesis.onvoiceschanged = bTtsLoad; }
-  setTimeout(bTtsLoad, 600);
-  setTimeout(bTtsLoad, 1600);
+  setTimeout(bTtsLoad, 700);
+  setTimeout(bTtsLoad, 2000);
 }
 function bTtsAll(){
   let vs = (BOT_TTS.voices && BOT_TTS.voices.length) ? BOT_TTS.voices : [];
@@ -1884,64 +1885,48 @@ function bTtsVoice(){
   };
   return pick(/^ar-eg/i) || pick(/^ar-sa/i) || pick(/^ar/i) || null;
 }
-function bTtsWait(ms){
-  return new Promise(function(res){
-    if(bTtsAll().length) return res(true);
-    let done=false;
-    const fin=function(v){ if(done) return; done=true; res(v); };
-    BOT_TTS.waiters.push(function(){ fin(true); });
-    setTimeout(function(){ fin(bTtsAll().length>0); }, ms);
-  });
-}
-function bTtsWarn(kind){
-  console.warn('[kayan bot] الصوت مش هيشتغل — السبب:', kind, '| عدد الأصوات:', bTtsAll().length,
-    '| فيها عربي؟', !!bTtsVoice());
+function bTtsWarn(){
   if(BOT_TTS.warned) return;
   BOT_TTS.warned = true;
-  const msg = (kind==='noar')
-    ? 'الصوت مش متاح على الجهاز ده (مفيش صوت عربي). لو عايز تسمعني: إعدادات أندرويد ← اللغة والإدخال ← تحويل النص لكلام ← نزّل العربية. وأنا معاك كتابة عادي.'
-    : 'الصوت مش راضي يشتغل على المتصفح ده — أنا معاك كتابة عادي.';
-  bPush('bot', esc(msg));
-  BOT.voice = false;
-  try{ localStorage.setItem('kayan_bot_voice','0'); }catch(e){}
-  const btn=document.getElementById('botVoice'); if(btn) btn.textContent='🔇';
+  console.warn('[kayan bot] النطق مش شغال على الجهاز ده — عدد الأصوات:', bTtsAll().length);
+  bPush('bot', esc('الصوت مش راضي يشتغل على الجهاز ده. تقدر تسمعني لو نزّلت صوت عربي: إعدادات أندرويد ← اللغة والإدخال ← تحويل النص لكلام ← نزّل العربية. وأنا معاك كتابة عادي.'));
 }
-function bSpoken(text){
-  let t = String(text||'');
-  t = t.replace(/\bKY\b/gi, 'كيه واي');
-  Object.keys(BOT_BRAND_AR_NAME).forEach(function(en){
-    const re = new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
-    t = t.replace(re, BOT_BRAND_AR_NAME[en]);
-  });
-  (PRODUCTS||[]).forEach(function(p){
-    if(!p.brand) return;
-    const re = new RegExp(p.brand.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
-    t = t.replace(re, bBrandAr(p));
-  });
-  t = t.replace(/[A-Za-z]+/g, ' ');
-  t = t.replace(/ج\.م/g, 'جنيه').replace(/×/g, '،').replace(/[•·✅👋✨🙏😅٪%]/g, ' ');
-  t = ar(t);
-  return t.replace(/\s+/g, ' ').trim();
-}
-async function bSpeak(text){
+function bSpeak(text){
   if(!BOT.voice) return;
-  if(!('speechSynthesis' in window)){ bTtsWarn('error'); return; }
+  if(!('speechSynthesis' in window)){ bTtsWarn(); return; }
   const t = bSpoken(bStrip(text)).slice(0,300);
   if(!t) return;
-  await bTtsWait(1400);
-  const v = bTtsVoice();
-  if(!v){ bTtsWarn('noar'); return; }
+  const ss = window.speechSynthesis;
+  let started = false;
   try{
-    const ss = window.speechSynthesis;
-    ss.cancel();
-    const u = new SpeechSynthesisUtterance(t);
-    try{ u.voice = v; }catch(e){ console.warn('[kayan bot] تعيين الصوت فشل:', e && e.message); }
-    u.lang = String((v && v.lang) || 'ar-EG').replace('_','-'); u.rate = 0.98; u.pitch = 1;
-    u.onerror = function(ev){ console.warn('[kayan bot] tts error:', ev && ev.error); if(!BOT_TTS.broken){ BOT_TTS.broken = true; } };
-    setTimeout(function(){
-      try{ ss.speak(u); }catch(e){ console.warn('[kayan bot] speak failed:', e && e.message); bTtsWarn('error'); }
-    }, 60);
-  }catch(e){ console.warn('[kayan bot] speak failed:', e && e.message); bTtsWarn('error'); }
+    if(ss.speaking || ss.pending){ ss.cancel(); }
+  }catch(e){}
+  const fire = function(){
+    try{
+      const u = new SpeechSynthesisUtterance(t);
+      const v = bTtsVoice();
+      if(v){ try{ u.voice = v; }catch(e){ console.warn('[kayan bot] تعيين الصوت فشل:', e && e.message); } }
+      u.lang = (v && v.lang) ? String(v.lang).replace('_','-') : 'ar-EG';
+      u.rate = 0.98; u.pitch = 1;
+      u.onstart = function(){ started = true; BOT_TTS.ok = true; };
+      u.onend = function(){ started = true; BOT_TTS.ok = true; };
+      u.onerror = function(ev){
+        console.warn('[kayan bot] tts error:', ev && ev.error, '| lang:', u.lang, '| voice:', u.voice ? u.voice.name : 'none');
+        if(!started) setTimeout(function(){ if(!BOT_TTS.ok) bTtsWarn(); }, 900);
+      };
+      ss.speak(u);
+      setTimeout(function(){
+        if(started || BOT_TTS.ok) return;
+        if(ss.speaking || ss.pending) return;
+        console.warn('[kayan bot] مفيش onstart خلال ١.٦ ثانية — النطق مش بيبدأ');
+        bTtsWarn();
+      }, 1600);
+    }catch(e){
+      console.warn('[kayan bot] speak failed:', e && e.message);
+      bTtsWarn();
+    }
+  };
+  setTimeout(fire, 80);
 }
 function bStopSpeak(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
 function bToggleVoice(){
@@ -1949,10 +1934,7 @@ function bToggleVoice(){
   try{ localStorage.setItem('kayan_bot_voice', BOT.voice?'1':'0'); }catch(e){}
   const b = document.getElementById('botVoice'); if(b) b.textContent = BOT.voice?'🔊':'🔇';
   if(!BOT.voice){ bStopSpeak(); }
-  else {
-    bSay('الصوت شغال.', {speak:false});
-    setTimeout(function(){ if(!bTtsVoice()) bSay('مفيش صوت عربي على الجهاز ده — جرّب تنزّل العربية من إعدادات أندرويد.', {speak:false}); }, 500);
-  }
+  else { bSay('الصوت شغال.', {speak:false}); }
 }
 function bVoiceResult(txt){
   BOT.listening = false;
@@ -2279,7 +2261,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270102d';
+  var BUILD = '20270102e';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
