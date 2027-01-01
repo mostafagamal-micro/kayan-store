@@ -1864,6 +1864,14 @@ function bToggleVoice(){
   if(!BOT.voice) bStopSpeak();
   else bSay('الصوت شغال.', {speak:false});
 }
+function bVoiceResult(txt){
+  BOT.listening = false;
+  const mic = document.getElementById('botMic'); if(mic) mic.classList.remove('on');
+  const inp = document.getElementById('botInput'); if(inp) inp.value = '';
+  const v = String(txt||'').trim();
+  if(!v){ bSay('مسمعتش حاجة. جرب تاني أو اكتب.', {speak:false}); return; }
+  bUser(v);
+}
 function bMic(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = document.getElementById('botMic');
@@ -1876,7 +1884,12 @@ function bMic(){
     const r = new SR();
     BOT.rec = r;
     r.lang = 'ar-EG'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
-    r.onstart = function(){ BOT.listening = true; if(mic) mic.classList.add('on'); bSay('اتفضل اتكلم…', {speak:false}); };
+    r.onstart = function(){
+      BOT.listening = true; if(mic) mic.classList.add('on');
+      bSay('اتفضل اتكلم…', {speak:false});
+      clearTimeout(BOT.micTimer);
+      BOT.micTimer = setTimeout(function(){ if(BOT.listening){ try{ r.stop(); }catch(e){} BOT.listening=false; if(mic) mic.classList.remove('on'); bSay('مسمعتش حاجة. جرب تاني أو اكتب.', {speak:false}); } }, 12000);
+    };
     r.onresult = function(ev){
       let txt = '', fin = false;
       for(let i=ev.resultIndex;i<ev.results.length;i++){
@@ -1885,7 +1898,7 @@ function bMic(){
       }
       const inp = document.getElementById('botInput');
       if(inp) inp.value = txt;
-      if(fin){ BOT.listening = false; if(mic) mic.classList.remove('on'); if(inp) inp.value=''; bUser(txt); }
+      if(fin){ bVoiceResult(txt); }
     };
     r.onerror = function(ev){
       BOT.listening = false; if(mic) mic.classList.remove('on');
