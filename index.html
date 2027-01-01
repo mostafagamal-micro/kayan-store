@@ -890,12 +890,12 @@ function admShrink(file, maxW, q){
 }
 /* يصغّر لحد ما الحجم يبقى مناسب للتخزين في خلية الشيت (أقل من 40 ألف حرف) */
 async function admCompress(file){
-  const steps = [[600,0.72],[600,0.6],[520,0.55],[460,0.5],[400,0.45]];
+  const steps = [[700,0.72],[640,0.62],[560,0.55],[480,0.48],[420,0.42],[360,0.4]];
   let last = null;
   for(let i=0;i<steps.length;i++){
     const r = await admShrink(file, steps[i][0], steps[i][1]);
     last = r;
-    if(r.dataUrl.length <= 40000) return r;
+    if(r.dataUrl.length <= 38000) return r;
   }
   return last;
 }
