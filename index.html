@@ -1935,7 +1935,8 @@ async function bSpeak(text){
     const ss = window.speechSynthesis;
     ss.cancel();
     const u = new SpeechSynthesisUtterance(t);
-    u.voice = v; u.lang = String(v.lang||'ar-EG').replace('_','-'); u.rate = 0.98; u.pitch = 1;
+    try{ u.voice = v; }catch(e){ console.warn('[kayan bot] تعيين الصوت فشل:', e && e.message); }
+    u.lang = String((v && v.lang) || 'ar-EG').replace('_','-'); u.rate = 0.98; u.pitch = 1;
     u.onerror = function(ev){ console.warn('[kayan bot] tts error:', ev && ev.error); if(!BOT_TTS.broken){ BOT_TTS.broken = true; } };
     setTimeout(function(){
       try{ ss.speak(u); }catch(e){ console.warn('[kayan bot] speak failed:', e && e.message); bTtsWarn('error'); }
@@ -2278,7 +2279,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270102c';
+  var BUILD = '20270102d';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
