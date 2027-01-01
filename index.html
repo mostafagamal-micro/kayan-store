@@ -1891,6 +1891,23 @@ function bTtsWarn(){
   console.warn('[kayan bot] النطق مش شغال على الجهاز ده — عدد الأصوات:', bTtsAll().length);
   bPush('bot', esc('الصوت مش راضي يشتغل على الجهاز ده. تقدر تسمعني لو نزّلت صوت عربي: إعدادات أندرويد ← اللغة والإدخال ← تحويل النص لكلام ← نزّل العربية. وأنا معاك كتابة عادي.'));
 }
+function bSpoken(text){
+  let t = String(text||'');
+  t = t.replace(/\bKY\b/gi, 'كيه واي');
+  Object.keys(BOT_BRAND_AR_NAME).forEach(function(en){
+    const re = new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+    t = t.replace(re, BOT_BRAND_AR_NAME[en]);
+  });
+  (PRODUCTS||[]).forEach(function(p){
+    if(!p.brand) return;
+    const re = new RegExp(p.brand.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+    t = t.replace(re, bBrandAr(p));
+  });
+  t = t.replace(/[A-Za-z]+/g, ' ');
+  t = t.replace(/ج\.م/g, 'جنيه').replace(/×/g, '،').replace(/[•·✅👋✨🙏😅٪%]/g, ' ');
+  t = ar(t);
+  return t.replace(/\s+/g, ' ').trim();
+}
 function bSpeak(text){
   if(!BOT.voice) return;
   if(!('speechSynthesis' in window)){ bTtsWarn(); return; }
@@ -2261,7 +2278,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270102e';
+  var BUILD = '20270102f';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
