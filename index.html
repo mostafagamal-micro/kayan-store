@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كيان | عطور أصلية بأسعار في متناولك</title>
+<meta name="description" content="كيان — متجر عطور أصلية في مصر. أوريجينال وتيستر بأحجام ٣٠ و٥٠ و١٠٠ مل، الدفع عند الاستلام والشحن لكل المحافظات.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="كيان | عطور أصلية">
+<meta property="og:description" content="عطور أصلية بأحجام ٣٠ و٥٠ و١٠٠ مل. الدفع عند الاستلام والشحن لكل المحافظات.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' fill='%23b08d57' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141414; --muted:#7c7770; --line:#eae6df; --bg:#ffffff; --soft:#faf8f4;
+  --accent:#9a7434; --ok:#1f9d55;
+  --radius:10px;
+  --wrap:1120px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.65;
+  -webkit-font-smoothing:antialiased; font-size:15px;
+}
+img{max-width:100%; display:block}
+a{color:inherit; text-decoration:none}
+button{font-family:inherit; cursor:pointer}
+.wrap{max-width:var(--wrap); margin:0 auto; padding:0 16px}
+.hide{display:none !important}
+
+/* ---------- header ---------- */
+header.site{
+  position:sticky; top:0; z-index:50; background:rgba(255,255,255,.94);
+  backdrop-filter:saturate(180%) blur(12px); border-bottom:1px solid var(--line);
+}
+.hd{display:flex; align-items:center; gap:14px; height:62px}
+.logo{display:flex; align-items:baseline; gap:7px; font-weight:700; font-size:22px; letter-spacing:-.2px}
+.logo small{font-size:9px; letter-spacing:.28em; color:var(--muted); font-weight:600}
+nav.main{display:none; gap:22px; margin-inline-start:22px; font-size:14px; color:#3b3833}
+nav.main a:hover{color:var(--accent)}
+.hd .sp{flex:1}
+.iconbtn{
+  position:relative; background:none; border:0; padding:8px; display:grid; place-items:center;
+  border-radius:8px; color:var(--ink)
+}
+.iconbtn:active{background:var(--soft)}
+.badge{
+  position:absolute; top:2px; inset-inline-start:2px; min-width:17px; height:17px; padding:0 4px;
+  background:var(--ink); color:#fff; border-radius:9px; font-size:10px; font-weight:700;
+  display:grid; place-items:center; line-height:1
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative; height:min(66vw,420px); overflow:hidden; background:#1a1a1a}
+.hero img{width:100%; height:100%; object-fit:cover; opacity:.92}
+.hero .ov{
+  position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end;
+  padding:22px 18px; color:#fff;
+  background:linear-gradient(180deg,rgba(0,0,0,.10) 0%,rgba(0,0,0,.30) 40%,rgba(0,0,0,.78) 100%);
+}
+.hero h1{margin:0 0 6px; font-size:clamp(22px,6.4vw,40px); line-height:1.25; font-weight:700; max-width:620px}
+.hero p{margin:0 0 14px; font-size:clamp(13px,3.6vw,16px); opacity:.92; max-width:520px}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:1px solid var(--ink); background:var(--ink); color:#fff; padding:13px 22px;
+  border-radius:8px; font-size:15px; font-weight:600; transition:.15s; width:100%;
+}
+.btn:active{transform:scale(.99)}
+.btn.light{background:#fff; color:var(--ink); border-color:#fff}
+.btn.outline{background:#fff; color:var(--ink); border-color:var(--ink)}
+.btn.gold{background:var(--accent); border-color:var(--accent); color:#fff}
+.btn.wa{background:#25D366; border-color:#25D366; color:#fff}
+.btn[disabled]{opacity:.55; pointer-events:none}
+.hero .btn{width:auto; padding:12px 26px}
+
+/* ---------- trust ---------- */
+.trust{display:flex; gap:0; border-bottom:1px solid var(--line); background:var(--soft)}
+.trust div{
+  flex:1; text-align:center; padding:11px 6px; font-size:11.5px; color:#4b463f; font-weight:600;
+  border-inline-end:1px solid var(--line); line-height:1.35
+}
+.trust div:last-child{border-inline-end:0}
+.trust b{display:block; font-size:12.5px; color:var(--ink)}
+
+/* ---------- sections ---------- */
+.sec{padding:26px 0 8px}
+.sec-h{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px}
+.sec-h h2{margin:0; font-size:19px; font-weight:700; letter-spacing:-.2px}
+.sec-h span{font-size:12.5px; color:var(--muted)}
+.search{position:relative; margin-bottom:16px}
+.search input{
+  width:100%; padding:12px 42px 12px 14px; border:1px solid var(--line); border-radius:9px;
+  font-family:inherit; font-size:14px; background:var(--soft); color:var(--ink)
+}
+.search input:focus{outline:none; border-color:#cfc8bc; background:#fff}
+.search svg{position:absolute; inset-inline-start:14px; top:50%; transform:translateY(-50%); color:var(--muted)}
+
+/* ---------- grid ---------- */
+.grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px 10px}
+.card{position:relative}
+.card .ph{
+  position:relative; aspect-ratio:3/4; overflow:hidden; border-radius:var(--radius);
+  background:var(--soft); display:block
+}
+.card .ph img{width:100%; height:100%; object-fit:cover; transition:transform .35s}
+.card:active .ph img{transform:scale(1.03)}
+.tag{
+  position:absolute; top:8px; inset-inline-start:8px; background:#fff; color:#8a6a34;
+  font-size:10.5px; font-weight:700; padding:3px 7px; border-radius:6px; letter-spacing:.2px
+}
+.card h3{margin:8px 2px 0; font-size:13.5px; font-weight:600; line-height:1.4; letter-spacing:-.1px}
+.card .br{margin:1px 2px 0; font-size:11px; color:var(--muted)}
+.card .pr{margin:4px 2px 0; display:flex; align-items:baseline; gap:6px; font-size:13.5px; font-weight:700}
+.card .pr s{font-weight:500; color:#a9a29a; font-size:11.5px}
+.card .pr em{font-style:normal; font-size:12px; font-weight:500; color:var(--muted)}
+
+/* ---------- product page ---------- */
+.pd{padding-block:14px 96px}
+.crumb{font-size:12.5px; color:var(--muted); margin-bottom:12px; display:flex; gap:6px; align-items:center}
+.crumb a:hover{color:var(--accent)}
+.pimg{position:relative; aspect-ratio:1/1; border-radius:14px; overflow:hidden; background:var(--soft)}
+.pimg img{width:100%; height:100%; object-fit:cover}
+.pinfo{padding-top:16px}
+.brandline{font-size:11px; letter-spacing:.22em; color:var(--accent); font-weight:700; text-transform:uppercase}
+.pinfo h1{margin:6px 0 4px; font-size:23px; line-height:1.3; font-weight:700; letter-spacing:-.3px}
+.pinfo .en{color:var(--muted); font-size:13px}
+.price{display:flex; align-items:baseline; gap:9px; margin:14px 0 4px}
+.price .now{font-size:24px; font-weight:700}
+.price s{color:#a9a29a; font-size:14px}
+.price .off{background:#fbf3e6; color:#8a6a34; font-size:11px; font-weight:700; padding:3px 7px; border-radius:6px}
+.lbl{font-size:12.5px; font-weight:700; color:#3b3833; margin:18px 0 8px; display:block}
+.sizes{display:flex; gap:8px; flex-wrap:wrap}
+.sz{
+  border:1px solid var(--line); background:#fff; padding:10px 16px; border-radius:8px;
+  font-size:13.5px; font-weight:600; color:#3b3833; line-height:1.25; text-align:center
+}
+.sz small{display:block; font-size:10.5px; color:var(--muted); font-weight:500}
+.sz.on{border-color:var(--ink); background:var(--ink); color:#fff}
+.sz.on small{color:#d9d4cc}
+.qty{display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.qty button{width:40px; height:42px; border:0; background:#fff; font-size:18px; color:var(--ink); line-height:1}
+.qty span{width:44px; text-align:center; font-weight:600; font-size:15px}
+.pactions{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:18px}
+.note{
+  margin-top:18px; border:1px solid var(--line); border-radius:10px; background:var(--soft);
+  padding:12px 14px; font-size:12.5px; color:#4b463f; line-height:1.9
+}
+.note b{color:var(--ink)}
+.desc{margin-top:22px; border-top:1px solid var(--line); padding-top:18px}
+.desc h2{font-size:15px; margin:0 0 10px}
+.desc p{margin:0 0 10px; font-size:13.8px; color:#3f3b36; line-height:1.95}
+.desc p.nh{font-weight:700; color:var(--ink); margin-top:16px}
+.buybar{
+  position:fixed; inset-inline:0; bottom:0; z-index:40; background:rgba(255,255,255,.97);
+  border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  display:flex; gap:10px; align-items:center; box-shadow:0 -6px 20px rgba(0,0,0,.05)
+}
+.buybar .bp{flex:0 0 auto; font-weight:700; font-size:15px; line-height:1.2}
+.buybar .bp small{display:block; font-size:10.5px; color:var(--muted); font-weight:500}
+.buybar .btn{flex:1}
+
+/* ---------- cart ---------- */
+.page{padding-block:20px 60px}
+.page h1{font-size:22px; margin:0 0 4px}
+.page .sub{color:var(--muted); font-size:13px; margin-bottom:18px}
+.citem{display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--line)}
+.citem .th{width:78px; height:96px; border-radius:9px; overflow:hidden; background:var(--soft); flex:0 0 auto}
+.citem .th img{width:100%; height:100%; object-fit:cover}
+.citem .in{flex:1; min-width:0}
+.citem h3{margin:0 0 2px; font-size:14px; font-weight:600}
+.citem .m{font-size:11.5px; color:var(--muted)}
+.citem .row{display:flex; align-items:center; justify-content:space-between; margin-top:8px; gap:8px}
+.citem .qty button{width:34px; height:34px}
+.citem .qty span{width:34px; font-size:14px}
+.citem .lp{font-weight:700; font-size:14px}
+.rm{background:none; border:0; color:#a9a29a; font-size:12px; padding:2px 0; text-decoration:underline}
+.sum{margin-top:18px; border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--soft)}
+.sum .r{display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:8px; color:#4b463f}
+.sum .r.tot{font-size:16px; font-weight:700; color:var(--ink); border-top:1px solid var(--line); padding-top:10px; margin:10px 0 0}
+.empty{text-align:center; padding:60px 20px}
+.empty svg{color:#d6d0c6; margin-bottom:12px}
+.empty p{color:var(--muted); margin:0 0 18px}
+
+/* ---------- forms ---------- */
+.co{display:grid; gap:20px}
+.field{margin-bottom:13px}
+.field label{display:block; font-size:12.5px; font-weight:600; margin-bottom:6px; color:#3b3833}
+.field input,.field select,.field textarea{
+  width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:9px;
+  font-family:inherit; font-size:16px; background:#fff; color:var(--ink)
+}
+.field textarea{min-height:78px; resize:vertical; font-size:15px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none; border-color:var(--ink)}
+.field .err{color:#c0392b; font-size:11.5px; margin-top:5px; display:none}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:#e0b4ae; background:#fffafa}
+.field.bad .err{display:block}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.paysum{border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--soft); align-self:start}
+.paysum h3{margin:0 0 10px; font-size:14px}
+.paysum .li{display:flex; justify-content:space-between; font-size:12.5px; color:#4b463f; margin-bottom:7px; gap:10px}
+.paysum .li span:last-child{white-space:nowrap}
+.paysum .tot{display:flex; justify-content:space-between; font-weight:700; font-size:15px; border-top:1px solid var(--line); margin-top:10px; padding-top:10px}
+.cod{display:flex; gap:10px; align-items:flex-start; border:1px solid var(--ink); border-radius:10px; padding:12px 14px; background:#fff; margin-bottom:16px}
+.cod svg{flex:0 0 auto; color:var(--ink); margin-top:2px}
+.cod b{display:block; font-size:13px}
+.cod span{font-size:11.5px; color:var(--muted)}
+
+/* ---------- success ---------- */
+.done{text-align:center; padding:34px 16px 60px; max-width:520px; margin:0 auto}
+.done .ck{
+  width:64px; height:64px; border-radius:50%; background:#eaf7ef; color:var(--ok);
+  display:grid; place-items:center; margin:0 auto 16px
+}
+.done h1{font-size:22px; margin:0 0 8px}
+.done p{color:var(--muted); font-size:13.5px; margin:0 0 6px}
+.done .oid{font-weight:700; color:var(--ink); font-size:15px; margin:10px 0 20px}
+.done .btn{margin-bottom:9px}
+
+/* ---------- policy ---------- */
+.policy{padding-block:22px 70px; max-width:720px}
+.policy h1{font-size:23px; margin:0 0 6px}
+.policy h2{font-size:16px; margin:24px 0 8px}
+.policy p,.policy li{font-size:14px; color:#3f3b36; line-height:2}
+.policy ul{padding-inline-start:20px}
+.policy .upd{font-size:12px; color:var(--muted)}
+
+/* ---------- footer ---------- */
+footer.site{border-top:1px solid var(--line); background:var(--soft); padding:28px 0 90px; margin-top:20px}
+footer.site .cols{display:grid; gap:20px}
+footer.site .logo{font-size:19px}
+footer.site p{font-size:12.5px; color:var(--muted); margin:6px 0 0; line-height:1.9}
+footer.site a:hover{color:var(--accent)}
+footer.site .links{display:grid; gap:9px; font-size:13px; color:#3b3833}
+footer.site .cr{border-top:1px solid var(--line); margin-top:22px; padding-top:14px; font-size:11.5px; color:#9a948b; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.waf{position:fixed; inset-inline-start:16px; bottom:16px; z-index:45; width:52px; height:52px; border-radius:50%;
+  background:#25D366; color:#fff; display:grid; place-items:center; box-shadow:0 6px 20px rgba(37,211,102,.4)}
+
+@media(min-width:640px){
+  .grid{grid-template-columns:repeat(3,1fr); gap:16px}
+  .two{grid-template-columns:1fr 1fr}
+  .pactions{max-width:420px}
+  .card h3{font-size:14.5px}
+}
+@media(min-width:900px){
+  body{font-size:15.5px}
+  .hd{height:70px}
+  nav.main{display:flex}
+  .hero{height:480px; border-radius:0}
+  .hero .ov{padding:40px}
+  .grid{grid-template-columns:repeat(4,1fr); gap:20px}
+  .sec{padding:38px 0 10px}
+  .pd{display:grid; grid-template-columns:1fr 1fr; gap:44px; padding:26px 0 60px; align-items:start}
+  .pimg{aspect-ratio:4/5; position:sticky; top:90px}
+  .buybar{display:none}
+  .pd .pinfo{padding-top:6px}
+  footer.site .cols{grid-template-columns:1.4fr 1fr 1fr}
+  footer.site{padding-bottom:34px}
+  .co{grid-template-columns:1.3fr .8fr; gap:34px}
+  .paysum{position:sticky; top:90px}
+  .trust div{font-size:12.5px; padding:14px}
+  .waf{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap hd">
+    <a href="#/" class="logo">كيان <small>KAYAN</small></a>
+    <nav class="main">
+      <a href="#/">المتجر</a>
+      <a href="#/page/shipping">الشحن</a>
+      <a href="#/page/returns">الاستبدال</a>
+      <a href="#/page/contact">تواصل معنا</a>
+    </nav>
+    <div class="sp"></div>
+    <button class="iconbtn" id="cartBtn" onclick="go('#/cart')" aria-label="السلة">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="badge hide" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="logo">كيان <small>KAYAN</small></div>
+        <p>عطور أصلية بأحجام ٣٠ و٥٠ و١٠٠ مل. الدفع عند الاستلام، والشحن لكل محافظات مصر.</p>
+      </div>
+      <div>
+        <div class="links">
+          <a href="#/">كل العطور</a>
+          <a href="#/page/shipping">سياسة الشحن</a>
+          <a href="#/page/returns">الاستبدال والاسترجاع</a>
+          <a href="#/page/privacy">الخصوصية</a>
+        </div>
+      </div>
+      <div>
+        <div class="links">
+          <a href="https://wa.me/201070023113" target="_blank" rel="noopener">واتساب: 01070023113</a>
+          <a href="#/page/contact">تواصل معنا</a>
+        </div>
+      </div>
+    </div>
+    <div class="cr">
+      <span>© <span id="yr"></span> كيان. جميع الحقوق محفوظة.</span>
+      <span>الدفع عند الاستلام</span>
+    </div>
+  </div>
+</footer>
+
+<a class="waf" href="https://wa.me/201070023113" target="_blank" rel="noopener" aria-label="واتساب">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.7 1-.9 1.2-.2.2-.4.2-.6.1-1.4-.6-2.6-1.8-3.2-3.2-.1-.2-.1-.4.1-.6.2-.2.9-.9 1-1.2.1-.2.1-.4 0-.6-.1-.2-.7-1.6-1-2-.2-.4-.4-.4-.6-.4h-.6c-.2 0-.6.1-.9.4-.3.4-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.1.2 2 3.3 5 4.5 1.7.7 2.4.8 3.2.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.4z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.2-1.3c1.4.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C4 15 3.5 13.5 3.5 12 3.5 7.3 7.3 3.5 12 3.5S20.5 7.3 20.5 12 16.7 20.2 12 20.2z"/></svg>
+</a>
+
+<script>
+const PRODUCTS = [{"slug":"erba-pura","ar":"أربا بورا","en":"Erba Pura","brand":"Xerjoff","img":"https://assets.wuiltstore.com/cmvw11qd4028o01luewf75ulo_Luxury_Amber_Perfume_Still_Life.webp","desc":"أربا بورا – Erba Pura | Xerjoff\n\nاكتشف سحر عطر Erba Pura من Xerjoff، عطر فاخر يجمع بين انتعاش الحمضيات وحلاوة الفواكه ولمسات دافئة تمنحه شخصية عطرية مميزة.\n\nتبدأ الرائحة بنفحات مشرقة من البرتقال الصقلي والليمون والبرغموت الكالابري، لتمنحك افتتاحية منعشة وحيوية. ثم يظهر قلب غني بمزيج من الفواكه المتوسطية، يضيف حلاوة جذابة وطابعًا فاكهيًا غنيًا إلى التركيبة.\n\nوفي القاعدة، يمتزج المسك الأبيض مع العنبر وحبوب الفانيليا من مدغشقر، ليمنح العطر نهاية ناعمة ودافئة تجمع بين الحلاوة والفخامة.\n\nالنوتات العطرية\n\nالمقدمة: البرتقال الصقلي، الليمون، البرغموت الكالابري.\n\nالقلب: مزيج من الفواكه المتوسطية.\n\nالقاعدة: المسك الأبيض، العنبر، فانيليا مدغشقر.\n\nالعائلة العطرية: فاكهية، حمضية، حلوة.\n\nالنوع: عطر للجنسين.\n\nErba Pura اختيار مميز لمحبي العطور الفاكهية الحلوة ذات الحضور الواضح، ويناسب الاستخدام اليومي والخروجات والمناسبات، خاصة لمن يبحثون عن رائحة تجمع بين الانتعاش والدفء في تناغم أنيق.","sizes":[{"ml":30,"price":250,"compare":350},{"ml":50,"price":400,"compare":700},{"ml":100,"price":750,"compare":1400}]},{"slug":"alexandria-ii-xerjoff","ar":"ألكسندريا 2","en":"Alexandria II","brand":"Xerjoff","img":"https://assets.wuiltstore.com/cmvw3ofpe029s01ms4pbr0lox_Luxurious_Kayan_Amber_Fragrance_Still_Life.webp","desc":"ألكسندريا 2 – Alexandria II | Xerjoff\n\nاستمتع بفخامة Alexandria II من Xerjoff، عطر يجسد الأناقة الشرقية في تركيبة غنية تجمع بين نفحات الفواكه والتوابل والأزهار والأخشاب الفاخرة.\n\nتبدأ الرائحة بمزيج جذاب من التفاح والقرفة والخزامى وخشب الورد، لتقدم افتتاحية تجمع بين الانتعاش والدفء والتوابل. ثم تتطور إلى قلب أنيق من الورد البلغاري وخشب الأرز وزنبق الوادي، حيث تتناغم النفحات الزهرية مع الطابع الخشبي الراقي.\n\nوفي القاعدة، يكشف العطر عن عمقه الشرقي من خلال العود اللاوسي والعنبر وخشب الصندل والمسك والفانيليا، ليترك انطباعًا دافئًا وغنيًا يناسب عشاق العطور الفاخرة ذات الشخصية المميزة.\n\nالنوتات العطرية\n\nالمقدمة: التفاح، القرفة، الخزامى، خشب الورد.\n\nالقلب: الورد البلغاري، خشب الأرز، زنبق الوادي.\n\nالقاعدة: العود اللاوسي، العنبر، خشب الصندل، المسك، الفانيليا.\n\nالعائلة العطرية: شرقي – خشبي.\n\nالنوع: للجنسين (Unisex).\n\nيُعد Alexandria II خيارًا مميزًا للمناسبات المسائية والأوقات التي ترغب فيها بإطلالة عطرية راقية، خاصة لمحبي العود والأخشاب الدافئة الممزوجة بالنفحات الزهرية والتوابل.","sizes":[{"ml":30,"price":200,"compare":300},{"ml":50,"price":350,"compare":550},{"ml":100,"price":650,"compare":1100}]},{"slug":"angels-share-by-kilian","ar":"أنجل شير","en":"Angels' Share","brand":"By Kilian","img":"https://assets.wuiltstore.com/cmvw95wet02c801ko1tcd4s1s_KAYAN_Perfumes__Amberwood_Cellar_Elegance.webp","desc":"أنجل شير – Angels' Share | By Kilian\n\nاستمتع بتجربة عطرية استثنائية مع أنجل شير، العطر الذي يستلهم أجواء المشروبات المعتّقة داخل براميل البلوط، ليجمع بين الدفء والتوابل والحلاوة في تركيبة غنية ومميزة. تبدأ الرائحة بنفحات الكونياك التي تمنحها طابعًا دافئًا ومخمليًا، ثم تتداخل معها القرفة وخشب البلوط لتضيف عمقًا ولمسة متبلة جذابة.\n\nوفي القاعدة، تظهر حلاوة البرالين والفانيليا مع نعومة حبوب التونكا وخشب الصندل، لتكتمل الرائحة بطابع كريمي دافئ يشبه الحلويات الفاخرة.\n\nالنوتات العطرية\n\nالمقدمة: الكونياك.\n\nالقلب: القرفة وخشب البلوط.\n\nالقاعدة: حبوب التونكا، البرالين، الفانيليا وخشب الصندل.\n\nالعائلة العطرية: شرقي، حلو، عنبري، متبل.\n\nالنوع: للجنسين.\n\nأنجل شير اختيار مثالي لمحبي العطور الحلوة والدافئة ذات الطابع الفاخر، خاصةً في السهرات والمناسبات والأجواء الباردة. يجمع بين نفحات الكونياك المتبلة والحلاوة الكريمية ليترك انطباعًا غنيًا وأنيقًا.","sizes":[{"ml":30,"price":300,"compare":400},{"ml":50,"price":500,"compare":950},{"ml":100,"price":950,"compare":1900}]},{"slug":"imperial-valley-gissah","ar":"إمبيريال فالي","en":"Imperial Valley","brand":"Gissah","img":"https://assets.wuiltstore.com/cmvw57z9a02a101ms2jw39trz_Kayan_Perfume_in_a_Golden_Desert_Oasis.webp","desc":"إمبيريال فالي – Imperial Valley | Gissah\n\nاكتشف فخامة Imperial Valley، عطر يتميز بشخصية شرقية خشبية تجمع بين انتعاش الحمضيات ودفء التوابل وعمق العود، في تركيبة عطرية تعكس الأناقة والثقة والحضور المميز.\n\nتبدأ الرائحة بنفحات مشرقة من البرغموت الصقلي، تتداخل مع الفلفل الوردي ولمسة عطرية مميزة من الدافانا، لتمنح الافتتاحية توازنًا بين الانتعاش والتوابل.\n\nوفي قلب العطر، يظهر العود الغني إلى جانب العنبر الأبيض وإكليل الجبل، ليضيف مزيجًا من الدفء والعمق والطابع العطري الراقي.\n\nأما القاعدة، فتستقر على مزيج من الجلد والمسك ونجيل الهند الهايتي، لتمنح الرائحة طابعًا خشبيًا جلديًا أنيقًا ونهاية دافئة تناسب عشاق العطور ذات الشخصية القوية.\n\nالنوتات العطرية\n\nالمقدمة: البرغموت الصقلي، الفلفل الوردي، الدافانا.\n\nالقلب: العود، العنبر الأبيض، إكليل الجبل.\n\nالقاعدة: الجلد، المسك، نجيل الهند الهايتي.\n\nالعائلة العطرية: شرقي، خشبي، عنبري، جلدي.\n\nالنوع: للجنسين (Unisex).\n\nيُعد Imperial Valley خيارًا مميزًا لمحبي العود والروائح الخشبية الدافئة، ويناسب الأمسيات والمناسبات الخاصة والأجواء المعتدلة والباردة، لمن يبحث عن رائحة تجمع بين الفخامة والطابع العصري.","sizes":[{"ml":30,"price":300,"compare":400},{"ml":50,"price":450,"compare":650},{"ml":100,"price":850,"compare":1300}]},{"slug":"invictus-elixir-rabanne","ar":"إنفيكتوس إليكسير","en":"Invictus Elixir","brand":"Rabanne","img":"https://assets.wuiltstore.com/cmvw5sjnx02a801msese96shi_Kayan_Perfume_by_the_Sunset_Sea.webp","desc":"إنفيكتوس إليكسير – Invictus Elixir | Rabanne\n\nاكتشف قوة Invictus Elixir، عطر يتميز بشخصية عطرية جريئة تجمع بين الانتعاش والعمق والدفء، في تركيبة مصممة لعشاق الروائح الرجالية القوية والمميزة.\n\nتبدأ الرائحة بأكورد معدني مالح يمنحها إحساسًا منعشًا ومختلفًا، يجمع بين الطابع البحري واللمسة المعدنية لإضفاء افتتاحية حيوية ولافتة.\n\nوفي قلب العطر، يظهر السرو العطري بنفحاته الخضراء والخشبية، ليضيف إحساسًا بالنظافة والانتعاش، مع شخصية رجالية واضحة ومتوازنة.\n\nأما القاعدة، فتستقر على الفانيليا الغنية المعروفة باسم Vanilla Caviar، لتمنح الرائحة دفئًا وحلاوة كريمية أنيقة، وتوازن بين الانتعاش المالح والعمق العطري.\n\nالنوتات العطرية\n\nالمقدمة: أكورد معدني مالح.\n\nالقلب: السرو العطري.\n\nالقاعدة: الفانيليا الغنية.\n\nالعائلة العطرية: عنبرية، عطرية، خشبية.\n\nالنوع: رجالي.\n\nيُعد Invictus Elixir اختيارًا مناسبًا لمحبي العطور القوية ذات الحضور الواضح، خاصة في الأمسيات والمناسبات والأجواء المعتدلة والباردة، حيث يجمع بين الانتعاش والدفء في طابع عصري جذاب.","sizes":[{"ml":30,"price":150,"compare":250},{"ml":50,"price":250,"compare":400},{"ml":100,"price":450,"compare":800}]},{"slug":"althair-parfums-de-marly","ar":"الثائر","en":"Althaïr","brand":"Parfums de Marly","img":"https://assets.wuiltstore.com/cmvw6xguh029w01lu7rwofiwi_Kayan_Perfume_in_Arabian_Sunset_Glow.webp","desc":"الثائر – Althaïr | Parfums de Marly\n\nاكتشف فخامة عطر الثائر Althaïr، تركيبة عطرية شرقية تجمع بين دفء التوابل وحلاوة الفانيليا وعمق الأخشاب، لتقدم تجربة غنية تناسب عشاق العطور الدافئة ذات الشخصية القوية.\n\nتبدأ الرائحة بمزيج متوازن من القرفة والهيل والبرغموت وزهر البرتقال، ليمنح العطر افتتاحية تجمع بين الانتعاش الحمضي والتوابل الدافئة. ثم يتطور إلى قلب غني بفانيليا بوربون وصمغ الإليمي، حيث تظهر الحلاوة الكريمية مع لمسة راتنجية أنيقة تضيف عمقًا وتميزًا للتركيبة.\n\nوفي القاعدة، تمتزج حلاوة البرالين واللوز المسكر مع المسك وحبوب التونكا والأمبروكسان وخشب الجاياك، لتمنح الرائحة نهاية دافئة وناعمة تجمع بين الحلاوة والطابع الخشبي الجذاب.\n\nالنوتات العطرية\n\nالمقدمة: القرفة، الهيل، البرغموت، زهر البرتقال.\n\nالقلب: فانيليا بوربون، صمغ الإليمي.\n\nالقاعدة: البرالين، اللوز المسكر، المسك، حبوب التونكا، الأمبروكسان، خشب الجاياك.\n\nالعائلة العطرية: شرقي، فانيليا، حلو، متبل.\n\nالنوع: رجالي.\n\nصدر العطر الأصلي عام 2023، وهو اختيار مميز لمحبي الفانيليا الغنية والتوابل الدافئة. يناسب الأمسيات والمناسبات والأجواء الباردة، ويمنح إطلالتك طابعًا أنيقًا ودافئًا دون التخلي عن الجاذبية العصرية.","sizes":[{"ml":30,"price":250,"compare":350},{"ml":50,"price":400,"compare":700},{"ml":100,"price":750,"compare":1400}]},{"slug":"burberry-her","ar":"بربري هير","en":"Burberry Her","brand":"Burberry","img":"https://assets.wuiltstore.com/cmvw9sgox029f01mdd2m6ckkq_Kayan_Perfumes__Golden_Hour_Garden.webp","desc":"بربري هير – Burberry Her | Burberry\n\nاكتشفي سحر بربري هير، عطر يجمع بين حيوية الفواكه الحمراء ونعومة الأزهار والدفء الخشبي في تركيبة أنثوية عصرية. تبدأ الرائحة بنفحات غنية من التوت والفراولة والكشمش الأسود، لتمنحك إحساسًا بالفواكه الحلوة والمنعشة، ثم تتطور إلى قلب زهري ناعم من الياسمين والبنفسج يضيف لمسة أنيقة ومتوازنة.\n\nوفي القاعدة، تجتمع النفحات الخشبية مع المسك والعنبر لتمنح العطر دفئًا ونعومة، وتترك أثرًا جذابًا يجمع بين الطابع الفاكهي والحلاوة الراقية.\n\nالنوتات العطرية\n\nالمقدمة: الفراولة، التوت، التوت الأسود، الكرز الأسود، والكشمش الأسود.\n\nالقلب: الياسمين والبنفسج.\n\nالقاعدة: المسك، الفانيليا، الكاشميران، الأخشاب، العنبر، طحلب البلوط، والباتشولي.\n\nالعائلة العطرية: فاكهية، زهرية، حلوة، وخشبية.\n\nالنوع: نسائي.\n\nبربري هير اختيار مميز لمحبات العطور الفاكهية الحلوة ذات الطابع الأنثوي العصري. يناسب الخروجات اليومية والمناسبات، ويجمع بين انتعاش التوت ونعومة الأزهار والدفء المسكي في رائحة أنيقة وسهلة التميز.","sizes":[{"ml":30,"price":250,"compare":350},{"ml":50,"price":350,"compare":550},{"ml":100,"price":650,"compare":1100}]},{"slug":"blonde-amber-clive-christian","ar":"بلوند أمبر","en":"Blonde Amber","brand":"Clive Christian","img":"https://assets.wuiltstore.com/cmvw4e5h902aj01ko4q0gfkg9_Kayan_Perfume__Amber_Oriental_Luxury.webp","desc":"بلوند أمبر – Blonde Amber\n\nاكتشف فخامة Blonde Amber من Clive Christian، عطر شرقي غني يجمع بين دفء التوابل وثراء الفواكه المجففة وعمق الأخشاب، في تركيبة عطرية تعكس الأناقة والفخامة.\n\nتبدأ الرائحة بمزيج لافت من الروم واللبان والبرتقال المر، تتداخل معه نفحات الهيل والفلفل الوردي والزنجبيل والبرغموت والجريب فروت، لتمنح الافتتاحية طابعًا متبلًا يجمع بين الانتعاش والدفء.\n\nوفي قلب العطر، تتناغم الفواكه المجففة مع التبغ الأبيض وخشب الصندل والزعفران، إلى جانب مسك الروم والأوسمانثوس والياسمين والسوسن، لتقدم رائحة غنية تجمع بين الحلاوة واللمسات الزهرية والخشبية.\n\nأما القاعدة، فتستقر على مزيج فاخر من التونكا والفانيليا والمر واللابدانوم والباتشولي والمسك وخشب الأرز والفيتيفر، لتمنح العطر عمقًا عنبريًا دافئًا ونهاية عطرية أنيقة.\n\nالنوتات العطرية\n\nالمقدمة: الروم، اللبان، البرتقال المر، الهيل، الفلفل الوردي، الزنجبيل، البرغموت، الجريب فروت.\n\nالقلب: الفواكه المجففة، التبغ الأبيض، خشب الصندل، الزعفران، مسك الروم، الأوسمانثوس، الياسمين، السوسن.\n\nالقاعدة: التونكا، الفانيليا، المر، اللابدانوم، الباتشولي، المسك، خشب الأرز، الفيتيفر.\n\nالعائلة العطرية: شرقي، عنبري، خشبي، متبل.\n\nالنوع: للجنسين (Unisex).\n\nصدر العطر الأصلي عام 2022، من ابتكار صانع العطور Vincent Ricord. يناسب Blonde Amber محبي الروائح الغنية والدافئة ذات الطابع الفاخر، ويبرز بشكل خاص في الأمسيات والمناسبات والأجواء الباردة.","sizes":[{"ml":30,"price":450,"compare":600},{"ml":50,"price":680,"compare":950},{"ml":100,"price":1200,"compare":1900}]},{"slug":"bois-imperial-essential-parfums","ar":"بوا إمبريال","en":"Bois Impérial","brand":"Essential Parfums","img":"https://assets.wuiltstore.com/cmvw8etel02a601mbbyqe4so5_Kayan_Perfumes__Golden_Garden_Elixir.webp","desc":"بوا إمبريال – Bois Impérial | Essential Parfums\n\nاكتشف بوا إمبريال، عطر يتميز بشخصية عصرية تجمع بين الانتعاش العشبي والتوابل والنفحات الخشبية العميقة. تبدأ الرائحة بانتعاش الريحان التايلاندي مع لمسات فلفلية مشرقة تحمل إيحاءات الجريب فروت، ثم تظهر نفحات الفيتيفر ولمسات زهرية ناعمة تضيف توازنًا وأناقة إلى التركيبة.\n\nمع استقرار العطر، تبرز الأخشاب العطرية المميزة مع الباتشولي والأمبروفيكس، لتمنح الرائحة طابعًا خشبيًا أنيقًا وحضورًا واضحًا دون الاعتماد على الحلاوة الثقيلة.\n\nالنوتات العطرية\n\nالمقدمة: الريحان التايلاندي والفلفل التيموتي بلمسات حمضية.\n\nالقلب: الفيتيفر الهايتي ونفحات جورجيوود وزهرية ناعمة.\n\nالقاعدة: أكيجالوود والباتشولي الإندونيسي والأمبروفيكس.\n\nالعائلة العطرية: خشبي، عطري، متبل، أخضر.\n\nالنوع: للجنسين.\n\nبوا إمبريال مناسب لمحبي العطور الخشبية الحديثة ذات الطابع النظيف والجريء، ويمكن ارتداؤه في العمل والخروجات اليومية والمناسبات، بفضل التوازن بين الانتعاش العشبي والعمق الخشبي","sizes":[{"ml":30,"price":450,"compare":600},{"ml":50,"price":750,"compare":1000},{"ml":100,"price":1400,"compare":2000}]},{"slug":"bianco-latte-giardini-di-toscana","ar":"بيانكو لاتيه","en":"Bianco Latte","brand":"Giardini di Toscana","img":"https://assets.wuiltstore.com/cmvw8t38l02a501lugmx8aka7_Gourmand_Perfume_Caf_C3_A9_Still_Life.webp","desc":"بيانكو لاتيه – Bianco Latte | Giardini di Toscana\n\nاستمتع بتجربة عطرية غنية مع بيانكو لاتيه، العطر الذي يجمع بين حلاوة الكراميل ونعومة الفانيليا ولمسات العسل الدافئة. يتميز بطابع كريمي حلو يستحضر رائحة الحليب المحلى بالكراميل، ليمنحك إحساسًا بالدفء والراحة في كل رشة.\n\nتبدأ الرائحة بنفحات الكراميل الغنية التي تمنح العطر افتتاحية شهية، ثم يظهر العسل مع الكومارين ليضيفا عمقًا حلوًا ولمسة ناعمة، قبل أن تستقر الرائحة على قاعدة من الفانيليا والمسك الأبيض، لتترك أثرًا دافئًا وناعمًا على البشرة.\n\nالنوتات العطرية\n\nالمقدمة: الكراميل.\n\nالقلب: العسل والكومارين.\n\nالقاعدة: الفانيليا والمسك الأبيض.\n\nالعائلة العطرية: عنبرية، حلوة، غورماند.\n\nالنوع: للجنسين.\n\nبيانكو لاتيه اختيار مثالي لمحبي العطور الحلوة والكريمية، خاصةً لمن يفضلون روائح الفانيليا والكراميل التي تشبه الحلويات. يناسب السهرات والخروجات والأجواء الباردة، كما يمكن ارتداؤه في أي وقت لمن يحب الروائح الحلوة الواضحة.","sizes":[{"ml":30,"price":200,"compare":350},{"ml":50,"price":350,"compare":650},{"ml":100,"price":650,"compare":1300}]},{"slug":"tobacco-vanille-tom-ford","ar":"توباكو فانيليا","en":"Tobacco Vanille","brand":"Tom Ford","img":"https://assets.wuiltstore.com/cmvw7wku302c301ko4sds6quv_Kayan_Tobacco_Vanilla_Essence.webp","desc":"توباكو فانيليا – Tobacco Vanille | Tom Ford\n\nاكتشف سحر توباكو فانيليا، عطر يتميز بمزيج غني يجمع بين رائحة التبغ الدافئة وحلاوة الفانيليا الكريمية، مع لمسات من التوابل والكاكاو والفواكه المجففة. تركيبة عطرية تمنحك إحساسًا بالفخامة والدفء، وتترك انطباعًا مميزًا يناسب محبي الروائح الشرقية العميقة.\n\nتبدأ الرائحة بنفحات التبغ والتوابل مع لمسة منعشة من الزنجبيل، ثم تظهر حلاوة الفانيليا وحبوب التونكا والكاكاو لتضيف عمقًا ونعومة إلى العطر، قبل أن تستقر على نفحات الفواكه المجففة والأخشاب الحلوة.\n\nالنوتات العطرية\n\nالمقدمة: أوراق التبغ، الزنجبيل، والتوابل.\n\nالقلب: الفانيليا، حبوب التونكا، والكاكاو.\n\nالقاعدة: الفواكه المجففة والنفحات الخشبية الحلوة.\n\nالعائلة العطرية: شرقي، حلو، دافئ، وتابلي.\n\nالنوع: للجنسين.\n\nتوباكو فانيليا اختيار مثالي لمحبي العطور الغنية والدافئة، خاصةً في الأجواء الباردة والسهرات والمناسبات الخاصة. يجمع بين قوة التبغ ونعومة الفانيليا في رائحة أنيقة ذات طابع مميز","sizes":[{"ml":30,"price":300,"compare":400},{"ml":50,"price":500,"compare":700},{"ml":100,"price":900,"compare":1400}]},{"slug":"tommy-hilfiger-tommy","ar":"تومي","en":"Tommy","brand":"Tommy Hilfiger","img":"https://assets.wuiltstore.com/cmvw9d6gk02bl01ms95246y9a_Mediterranean_Kayan_Perfume_by_the_Sea.webp","desc":"تومي – Tommy | Tommy Hilfiger\n\nتومي من Tommy Hilfiger هو عطر رجالي كلاسيكي مستوحى من روح الشباب والحرية، يجمع بين الانتعاش الحمضي والنفحات العشبية واللمسات الفاكهية في تركيبة حيوية مناسبة للحياة اليومية.\n\nتبدأ الرائحة بنفحات النعناع والبرغموت والجريب فروت واللافندر، لتمنحك إحساسًا منعشًا ونظيفًا، ثم يظهر التفاح الأخضر مع التوت البري والورد، ليضيف لمسة فاكهية خفيفة ومتوازنة. وفي القاعدة، تستقر الرائحة على العنبر وزهرة القطن والصبار، لتترك أثرًا ناعمًا ومريحًا.\n\nالنوتات العطرية\n\nالمقدمة: النعناع، البرغموت، الجريب فروت، واللافندر.\n\nالقلب: التفاح الأخضر، التوت البري، والورد.\n\nالقاعدة: العنبر، زهرة القطن، والصبار.\n\nالعائلة العطرية: حمضي، عطري، أخضر، وفاكهي.\n\nالنوع: رجالي.\n\nتومي اختيار مناسب لمحبي الروائح المنعشة والبسيطة التي يمكن ارتداؤها في العمل والجامعة والخروجات اليومية، خصوصًا في الأجواء الدافئة. عطر يجمع بين الطابع الشبابي والأناقة الكلاسيكية دون مبالغة في الحلاوة.","sizes":[{"ml":30,"price":250,"compare":400},{"ml":50,"price":450,"compare":700},{"ml":100,"price":850,"compare":1300}]},{"slug":"khamrah-lattafa","ar":"خمرة","en":"Khamrah","brand":"Lattafa","img":"https://assets.wuiltstore.com/cmvw3v92x029401mb6b3f4sl0_Kayan_Perfume__Amber_Spice_Still_Life.webp","desc":"خمرة – Khamrah | Lattafa\n\nاكتشف سحر عطر خمرة Khamrah، بتركيبته الشرقية الغنية التي تجمع بين حلاوة المكونات العطرية ودفء التوابل ولمسات الفانيليا الكريمية، لتقدم تجربة عطرية مميزة لعشاق الروائح الحلوة والدافئة.\n\nتبدأ الرائحة بمزيج من البرغموت والقرفة وجوزة الطيب، ليمنح العطر افتتاحية تجمع بين الانتعاش والدفء والتوابل. ثم يتطور العطر إلى قلب غني بأكورد التمر والبرالين وزنبق الوادي وزهرة التيوبيروز، ليضيف لمسة حلوة وناعمة ذات طابع فاخر.\n\nوفي القاعدة، تمتزج حبوب التونكا المحمصة مع البنزوين والمر وخشب أكيجالا والفانيليا وخشب العنبر، لتمنح الرائحة عمقًا دافئًا وحلاوة متوازنة تترك انطباعًا جذابًا.\n\nالنوتات العطرية\n\nالمقدمة: البرغموت، القرفة، جوزة الطيب.\n\nالقلب: أكورد التمر، زنبق الوادي، البرالين، التيوبيروز.\n\nالقاعدة: التونكا المحمصة، بنزوين لاوس، المر، خشب أكيجالا، الفانيليا، خشب العنبر.\n\nالعائلة العطرية: شرقي، حلو، عطري متبل.\n\nالنوع: للجنسين (Unisex).\n\nصدر العطر الأصلي عام 2022، وأصبح خيارًا لافتًا لمحبي العطور الدافئة ذات الطابع الحلو. يناسب الأجواء الباردة والأمسيات والمناسبات الخاصة، كما يجذب عشاق روائح الفانيليا والتوابل والحلويات العطرية.","sizes":[{"ml":30,"price":150,"compare":250},{"ml":50,"price":250,"compare":400},{"ml":100,"price":450,"compare":800}]},{"slug":"rosendo-mateu-no-5","ar":"روسيندو ماتيو 5","en":"Rosendo Mateu Nº 5","brand":"Rosendo Mateu","img":"https://assets.wuiltstore.com/cmvw69vjs028n01md0s2kdc20_Kayan_Perfume_in_Golden_Splendor.webp","desc":"روسيندو ماتيو 5 – Rosendo Mateu Nº 5\n\nاكتشف سحر Rosendo Mateu Nº 5، عطر يجمع بين الأناقة الزهرية والدفء الشرقي في تركيبة عطرية غنية ومتوازنة، صُممت لعشاق الروائح المميزة التي تجمع بين النعومة والجاذبية.\n\nتبدأ الرائحة بنفحات من التوابل والزهور الغريبة، لتمنح الافتتاحية طابعًا غنيًا ومثيرًا للاهتمام. ثم يظهر قلب عطري يجمع بين القرنفل وزنبق الوادي، حيث تتداخل اللمسات الزهرية مع الطابع المتبل لتقديم رائحة أنيقة ومختلفة.\n\nوفي القاعدة، يستقر العطر على مزيج دافئ من العنبر والفانيليا والمسك، ليمنح التركيبة عمقًا ناعمًا وحسيًا، مع لمسة حلوة ومريحة تترك انطباعًا جذابًا.\n\nالنوتات العطرية\n\nالمقدمة: التوابل، الزهور الغريبة.\n\nالقلب: القرنفل، زنبق الوادي.\n\nالقاعدة: العنبر، الفانيليا، المسك.\n\nالعائلة العطرية: شرقي، زهري، عنبري، مسكي.\n\nالنوع: للجنسين (Unisex).\n\nصدر العطر الأصلي عام 2017 يناسب محبي العطور الزهرية الدافئة ذات الطابع الشرقي، ويمكن ارتداؤه في الأمسيات والمناسبات أو عند الرغبة في رائحة أنيقة وحسية تجمع بين الزهور والعنبر والفانيليا.","sizes":[{"ml":30,"price":250,"compare":350},{"ml":50,"price":400,"compare":650},{"ml":100,"price":750,"compare":1300}]},{"slug":"silver-scent-jacques-bogart","ar":"سيلفر سنت","en":"Silver Scent","brand":"Jacques Bogart","img":"https://assets.wuiltstore.com/cmvw8jrm002a301lu5at4gnr8_Kayan_Perfume_in_Urban_Glow.webp","desc":"سيلفر سنت – Silver Scent | Jacques Bogart\n\nاستمتع برائحة سيلفر سنت، العطر الذي يجمع بين الانتعاش والدفء في تركيبة رجالية ذات شخصية مميزة. تبدأ الرائحة بلمسات حمضية منعشة من الليمون وزهر البرتقال، لتمنحك افتتاحية مشرقة وحيوية، ثم تتطور إلى قلب عطري غني باللافندر والهيل وجوزة الطيب وإكليل الجبل، مع لمسات من الكزبرة وإبرة الراعي.\n\nوفي القاعدة، تظهر حلاوة الليتشي مع دفء حبوب التونكا وخشب الساج والفيتيفر، لتمنح العطر توازنًا بين الحلاوة والفخامة الخشبية.\n\nالنوتات العطرية\n\nالمقدمة: زهر البرتقال والليمون.\n\nالقلب: اللافندر، الهيل، جوزة الطيب، إكليل الجبل، الكزبرة، وإبرة الراعي.\n\nالقاعدة: الليتشي، حبوب التونكا، خشب الساج، والفيتيفر.\n\nالعائلة العطرية: شرقي، خشبي، عطري، متبل.\n\nالنوع: رجالي.\n\nسيلفر سنت اختيار مناسب لمحبي العطور الرجالية ذات الرائحة الواضحة والمميزة، ويمكن ارتداؤه في الخروجات اليومية والسهرات والمناسبات الاجتماعية، خاصةً في الأجواء المعتدلة والباردة.","sizes":[{"ml":30,"price":200,"compare":350},{"ml":50,"price":350,"compare":650},{"ml":100,"price":650,"compare":1100}]},{"slug":"symphony-louis-vuitton","ar":"سيمفوني","en":"Symphony","brand":"Louis Vuitton","img":"https://assets.wuiltstore.com/cmvw4m3oa028z01lu8hw1domg_Mediterranean_Citrus_Perfume_Glow.webp","desc":"سيمفوني – Symphony | Louis Vuitton\n\nاكتشف روعة Symphony من Louis Vuitton، عطر استثنائي يجسد الانتعاش النقي في تركيبة عطرية مشرقة تجمع بين الحمضيات واللمسات المتبلة، لتمنحك تجربة حسية منعشة ومفعمة بالحيوية.\n\nتبدأ الرائحة بنفحات الجريب فروت المشرقة، التي تضفي إحساسًا بالحيوية والانتعاش، بينما يضيف البرغموت طابعًا حمضيًا أنيقًا ومتوازنًا. ويأتي الزنجبيل بلمسته المنعشة ذات الحدة الخفيفة، ليمنح التركيبة شخصية مميزة تجمع بين الإشراق والدفء المتبل.\n\nيتميز العطر بطابعه المنعش والواضح، مع حضور عطري راقٍ يناسب محبي الروائح الحمضية الفاخرة. وهو اختيار مميز للاستخدام النهاري والخروجات والمناسبات التي تتطلب رائحة أنيقة ومنعشة.\n\nالنوتات العطرية\n\nالنوتات الرئيسية: الجريب فروت، الزنجبيل، البرغموت.\n\nالعائلة العطرية: حمضية، منعشة، متبلة.\n\nالنوع: للجنسين (Unisex).\n\nSymphony خيار مثالي لمحبي العطور المنعشة ذات الطابع الفاخر، خاصة لمن يفضلون الحمضيات المشرقة والروائح النظيفة بعيدًا عن الحلاوة الثقيلة.","sizes":[{"ml":30,"price":300,"compare":400},{"ml":50,"price":450,"compare":650},{"ml":100,"price":850,"compare":1300}]},{"slug":"40-knots-xerjoff","ar":"عطر 40 عقدة","en":"40 Knots","brand":"Xerjoff","img":"https://assets.wuiltstore.com/cmvw75c0902b901ms84d04ggq_Mediterranean_Kayan_Perfume_Escape.webp","desc":"40 Knots من Xerjoff | عطر 40 عقدة\n\nاستمتع بتجربة عطرية مميزة مع 40 Knots من Xerjoff، عطر مستوحى من أجواء اليخوت الفاخرة وحرية الإبحار في مياه البحر المتوسط. يجمع بين الطابع البحري المالح والنفحات الخضراء والأخشاب، ليقدم رائحة تجمع بين الانتعاش والعمق والأناقة.\n\nتبدأ الرائحة بإحساس منعش مستوحى من مياه البحر والهواء المالح، ثم تظهر لمسات خضراء تمنح العطر طابعًا طبيعيًا ومتوازنًا، قبل أن تستقر الرائحة على نفحات خشبية أنيقة تضيف إليها العمق والثبات.\n\nالنوتات العطرية\n\nالنفحات البحرية: ملح البحر ومياه البحر.\n\nالنفحات الخضراء: لمسات خضراء منعشة.\n\nالنفحات الخشبية: أخشاب الأرز والنفحات الخشبية الدافئة.\n\nالعائلة العطرية: خشبي، بحري، أخضر.\n\nالنوع: للجنسين.\n\n40 Knots اختيار مناسب لمحبي العطور الراقية ذات الشخصية المختلفة، خاصةً لمن يفضلون الروائح البحرية والخشبية بعيدًا عن الحلاوة المفرطة. وتتميز رائحته بطابع أنيق يليق بالاستخدام اليومي والمناسبات المختلفة.","sizes":[{"ml":30,"price":250,"compare":350},{"ml":50,"price":400,"compare":700},{"ml":100,"price":750,"compare":1400}]},{"slug":"fahrenheit-dior","ar":"فرنهايت","en":"Fahrenheit","brand":"Dior","img":"https://assets.wuiltstore.com/cmvw82s3z02bg01ms9xit4uh1_Kayan_Perfume_at_Sunset.webp","desc":"فرنهايت – Fahrenheit | Dior\n\nاكتشف شخصية فرنهايت، العطر الرجالي الذي يتميز بتركيبة عطرية جريئة تجمع بين النضارة والدفء في تناغم مختلف. تبدأ الرائحة بانتعاش اليوسفي الصقلي والحمضيات، ثم تظهر أوراق البنفسج بلمسات خضراء ناعمة تمنح العطر طابعًا فريدًا، قبل أن تستقر على قاعدة عميقة من الجلد والأخشاب.\n\nيتميز العطر بشخصية كلاسيكية قوية تناسب الرجل الذي يبحث عن رائحة مختلفة عن العطور التقليدية، مع توازن بين النفحات المنعشة والطابع الجلدي الدافئ.\n\nالنوتات العطرية\n\nالمقدمة: اليوسفي الصقلي والحمضيات المنعشة.\n\nالقلب: أوراق البنفسج والنفحات الخضراء.\n\nالقاعدة: الجلد والأخشاب.\n\nالعائلة العطرية: خشبي، جلدي، عطري.\n\nالنوع: رجالي.\n\nفرنهايت اختيار مناسب لمحبي العطور الرجالية ذات الشخصية القوية والمميزة، ويمكن ارتداؤه في الخروجات اليومية والمناسبات المسائية، خاصةً لمن يفضلون الروائح الكلاسيكية ذات الطابع الجلدي والخشبي.","sizes":[{"ml":30,"price":250,"compare":350},{"ml":50,"price":400,"compare":650},{"ml":100,"price":750,"compare":1300}]},{"slug":"nautica-voyage","ar":"فوياج","en":"Voyage","brand":"Nautica","img":"https://assets.wuiltstore.com/cmvw9jz0k02ab01lub4r0bvvt_Coastal_Kayan_Perfume_Still_Life.webp","desc":"فوياج – Voyage | Nautica\n\nاستمتع بانتعاش فوياج من Nautica، عطر يستحضر أجواء البحر والنسيم المنعش في تركيبة تجمع بين الفواكه الخضراء والنفحات المائية والأخشاب الهادئة. تبدأ الرائحة بانتعاش التفاح الأخضر والأوراق الخضراء، لتمنحك إحساسًا بالحيوية والنظافة، ثم تتطور إلى قلب ناعم من زهور اللوتس والميموزا مع لمسات مائية رقيقة.\n\nوفي القاعدة، يجتمع المسك مع خشب الأرز وطحلب البلوط والعنبر، ليمنح العطر لمسة خشبية ناعمة ومتوازنة تكمل طابعه المنعش.\n\nالنوتات العطرية\n\nالمقدمة: التفاح الأخضر والأوراق الخضراء.\n\nالقلب: اللوتس والميموزا والنفحات المائية.\n\nالقاعدة: المسك، خشب الأرز، طحلب البلوط، والعنبر.\n\nالعائلة العطرية: مائي، منعش، أخضر، وخشبي.\n\nالنوع: رجالي.\n\nفوياج اختيار مناسب لمحبي العطور المنعشة والبسيطة التي يمكن ارتداؤها يوميًا في العمل أو الجامعة أو الخروجات، خاصةً خلال الربيع والصيف. رائحته تجمع بين التفاح الأخضر واللمسات المائية والأخشاب في طابع شبابي سهل الاستخدام.","sizes":[{"ml":30,"price":200,"compare":350},{"ml":50,"price":350,"compare":650},{"ml":100,"price":650,"compare":1300}]},{"slug":"kalemat-arabian-oud","ar":"كلمات","en":"Kalemat","brand":"Arabian Oud","img":"https://assets.wuiltstore.com/cmvw7ithm02bb01mshcgk7cg0_Golden_Arabian_Perfume_Still_Life.webp","desc":"كلمات – Kalemat | Arabian Oud\n\nعطر كلمات من العربية للعود، تجربة عطرية شرقية تجمع بين دفء التوابل ونعومة الفانيليا وغنى الأخشاب. يتميز بطابع دافئ وأنيق يناسب محبي الروائح الشرقية ذات الشخصية المميزة.\n\nتبدأ الرحلة العطرية بنفحات الزعفران الغنية، ثم تظهر القرفة لتضيف لمسة حارة وحلوة، قبل أن تستقر الرائحة على قاعدة ناعمة من الفانيليا وخشب الصندل، تمنح العطر إحساسًا دافئًا ومتوازنًا.\n\nالنوتات العطرية\n\nالمقدمة: الزعفران.\n\nالقلب: القرفة.\n\nالقاعدة: الفانيليا وخشب الصندل.\n\nالعائلة العطرية: شرقي، خشبي، عنبري.\n\nالنوع: للجنسين.\n\nكلمات اختيار مميز للاستخدام اليومي والسهرات، ولمن يبحث عن رائحة تجمع بين الفخامة والدفء والأناقة في تركيبة عطرية متوازنة","sizes":[{"ml":30,"price":250,"compare":350},{"ml":50,"price":400,"compare":700},{"ml":100,"price":750,"compare":1400}]},{"slug":"lacoste-essential","ar":"لاكوست إسنشيال","en":"Lacoste Essential","brand":"Lacoste","img":"https://assets.wuiltstore.com/cmvw43z9h028001mdd8se7lor_Kayan_Perfumes_Citrus_Woodscape.webp","desc":"لاكوست إسنشيال – Lacoste Essential\n\nاكتشف لاكوست إسنشيال Lacoste Essential، عطر يتميز بالانتعاش والحيوية، ويجمع بين النفحات الحمضية والخضراء والتوابل الخفيفة والأخشاب الدافئة، ليمنحك إحساسًا بالحرية والأناقة البسيطة.\n\nتبدأ الرائحة بنفحات مشرقة من البرغموت واليوسفي وأوراق الكشمش الأسود، مع لمسة خضراء مميزة تضيف حيوية وانتعاشًا إلى الافتتاحية. ثم يظهر قلب عطري يجمع بين الورد والفلفل الأسود، ليوازن بين النعومة الزهرية واللمسة المتبلة.\n\nوفي القاعدة، يستقر العطر على مزيج من خشب الصندل والباتشولي، ليمنح الرائحة طابعًا خشبيًا هادئًا وأنيقًا يكمل انتعاشها دون مبالغة في الحلاوة.\n\nالنوتات العطرية\n\nالمقدمة: البرغموت، اليوسفي، أوراق الكشمش الأسود، أوراق الطماطم.\n\nالقلب: الفلفل الأسود، الورد.\n\nالقاعدة: خشب الصندل، الباتشولي.\n\nالعائلة العطرية: خشبية، عطرية، حمضية، خضراء.\n\nالنوع: رجالي.\n\nصدر العطر الأصلي عام 2005، ويُعد خيارًا مناسبًا لمحبي الروائح النظيفة والمنعشة ذات الطابع الرجالي الكلاسيكي. يناسب الاستخدام اليومي والعمل والخروجات، ويبرز بشكل خاص في الأجواء الدافئة والربيعية والصيفية.","sizes":[{"ml":30,"price":150,"compare":250},{"ml":50,"price":250,"compare":400},{"ml":100,"price":450,"compare":800}]},{"slug":"lacoste-white-l1212-blanc","ar":"لاكوست وايت","en":"Lacoste L.12.12 Blanc","brand":"Lacoste","img":"https://assets.wuiltstore.com/cmvw6imor029001md0xb72fh0_Mediterranean_Kayan_Perfume_Still_Life.webp","desc":"لاكوست وايت – Lacoste L.12.12 Blanc\n\nاكتشف أناقة Lacoste L.12.12 Blanc، عطر يجسد الانتعاش والبساطة الراقية في تركيبة عطرية تجمع بين الحمضيات والأعشاب العطرية والأخشاب، ليمنحك إحساسًا بالنظافة والحيوية طوال اليوم.\n\nتبدأ الرائحة بنفحات منعشة من الجريب فروت وإكليل الجبل والهيل، لتقدم افتتاحية حيوية تجمع بين الانتعاش الحمضي واللمسة العطرية المتبلة.\n\nوفي قلب العطر، تتناغم مسك الروم مع زهور الإيلنغ إيلنغ، لتضيف لمسة زهرية ناعمة توازن بين الانتعاش والطابع الرجالي الأنيق.\n\nأما القاعدة، فتستقر على مزيج من الجلد الناعم وخشب الأرز ونجيل الهند، لتمنح الرائحة عمقًا خشبيًا أنيقًا ونهاية دافئة تحافظ على طابعها النظيف والعصري.\n\nالنوتات العطرية\n\nالمقدمة: الجريب فروت، إكليل الجبل، الهيل.\n\nالقلب: مسك الروم، الإيلنغ إيلنغ.\n\nالقاعدة: الجلد الناعم، خشب الأرز، نجيل الهند.\n\nالعائلة العطرية: خشبية، عطرية، منعشة.\n\nالنوع: رجالي.\n\nيُعد لاكوست وايت اختيارًا مميزًا لمحبي العطور النظيفة والمنعشة ذات الطابع الأنيق والبسيط. يناسب الاستخدام اليومي والعمل والجامعة والخروجات، خاصة في الأجواء الدافئة والربيعية والصيفية، ويمنحك حضورًا هادئًا دون مبالغة.","sizes":[{"ml":30,"price":150,"compare":250},{"ml":50,"price":250,"compare":400},{"ml":100,"price":450,"compare":700}]},{"slug":"madawi-arabian-oud","ar":"مضاوي","en":"Madawi","brand":"Arabian Oud","img":"https://assets.wuiltstore.com/cmvwa6a0x02ad01mb1vj6hv6n_Golden_Arabian_Perfume_Still_Life__1_.webp","desc":"مضاوي – Madawi | Arabian Oud\n\nاكتشف أناقة مضاوي، العطر الذي يجمع بين الإشراقة الفاكهية والنعومة الزهرية والدفء الشرقي في تركيبة عطرية راقية. تبدأ الرائحة بنفحات مشرقة من زهر الخوخ والبرغموت، لتمنحك افتتاحية ناعمة ومنعشة، ثم تتطور إلى قلب زهري أنيق يجمع بين الياسمين والورد.\n\nوفي القاعدة، يتناغم المسك الأبيض مع العنبر والباتشولي ليمنح العطر عمقًا دافئًا ولمسة مخملية متوازنة، تجمع بين الرقي والجاذبية.\n\nالنوتات العطرية\n\nالمقدمة: زهر الخوخ والبرغموت.\n\nالقلب: الياسمين والورد.\n\nالقاعدة: المسك الأبيض والعنبر والباتشولي.\n\nالعائلة العطرية: زهري، فاكهي، خشبي، وعنبرّي.\n\nالنوع: للجنسين.\n\nمضاوي اختيار مميز لمحبي العطور الراقية التي تجمع بين النعومة الزهرية والدفء الشرقي. يناسب الاستخدام اليومي والمناسبات الخاصة، ويمنح إطلالتك لمسة من الأناقة والتميز.","sizes":[{"ml":30,"price":300,"compare":400},{"ml":50,"price":450,"compare":650},{"ml":100,"price":850,"compare":1300}]},{"slug":"yara-candy-lattafa","ar":"يارا كاندي","en":"Yara Candy","brand":"Lattafa","img":"https://assets.wuiltstore.com/cmvw9xdtv029h01mdau0w2wh2_Kayan_Perfume_in_a_Candy_Garden.webp","desc":"يارا كاندي – Yara Candy | Lattafa\n\nاكتشفي سحر يارا كاندي، عطر يجمع بين حلاوة الفواكه ونفحات الحلوى ولمسات الأزهار الناعمة في تركيبة أنثوية مرحة. تبدأ الرائحة بانتعاش اليوسفي الأخضر والتوت الأسود، لتمنحك افتتاحية فاكهية تجمع بين الانتعاش والحلاوة، ثم تظهر حلوى الفراولة الفوارة مع الجاردينيا، لتضيف لمسة حلوة وزهرية مميزة.\n\nوفي القاعدة، تتناغم الفانيليا مع خشب الصندل والمسك والعنبر، لتمنح العطر دفئًا ونعومة وتترك أثرًا حلوًا ومريحًا.\n\nالنوتات العطرية\n\nالمقدمة: اليوسفي الأخضر والتوت الأسود.\n\nالقلب: حلوى الفراولة الفوارة والجاردينيا.\n\nالقاعدة: شراب الفانيليا، خشب الصندل، المسك، والعنبر.\n\nالعائلة العطرية: فاكهية، حلوة، زهرية، وغورماند.\n\nالنوع: نسائي.\n\nيارا كاندي اختيار مثالي لمحبات الروائح الحلوة التي تشبه حلوى الفراولة مع لمسة فانيليا ناعمة. يناسب الخروجات اليومية واللقاءات والأجواء الربيعية والصيفية، ويجمع بين الطابع المرح واللمسة الأنثوية الأنيقة.","sizes":[{"ml":30,"price":250,"compare":350},{"ml":50,"price":350,"compare":650},{"ml":100,"price":650,"compare":1100}]}];
+const ORDER_ENDPOINT = "";
+const WA_NUMBER = "201070023113";
+const SHIP_FREE_OVER = 2000;
+const STORE_NAME = "كيان";
+const GOVS = ["الإسكندرية","القاهرة","الجيزة","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
+const AR_DIGITS = false;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const money = n => new Intl.NumberFormat('en-US').format(n) + ' ج.م';
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bySlug = s => PRODUCTS.find(p => p.slug === s);
+const minPrice = p => Math.min(...p.sizes.map(s => s.price));
+const offPct = (a,b) => (a && b && b > a) ? Math.round((1 - a/b) * 100) : 0;
+function go(h){ location.hash = h; window.scrollTo(0,0); }
+
+/* ---------- cart ---------- */
+const Cart = {
+  key: 'kayan_cart_v1',
+  read(){ try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch(e){ return []; } },
+  write(items){ localStorage.setItem(this.key, JSON.stringify(items)); paintCart(); },
+  add(slug, ml, qty){
+    const items = this.read();
+    const f = items.find(i => i.slug === slug && i.ml === ml);
+    if (f) f.qty += qty; else items.push({slug, ml, qty});
+    this.write(items);
+  },
+  setQty(idx, qty){
+    const items = this.read();
+    if (qty <= 0) items.splice(idx,1); else items[idx].qty = qty;
+    this.write(items);
+  },
+  remove(idx){ const items = this.read(); items.splice(idx,1); this.write(items); },
+  clear(){ this.write([]); },
+  count(){ return this.read().reduce((a,i) => a + i.qty, 0); },
+  lines(){
+    return this.read().map((i, idx) => {
+      const p = bySlug(i.slug); if (!p) return null;
+      const sz = p.sizes.find(s => s.ml === i.ml) || p.sizes[0];
+      return {idx, slug:p.slug, ar:p.ar, en:p.en, img:p.img, ml:sz.ml, price:sz.price, qty:i.qty, total:sz.price*i.qty};
+    }).filter(Boolean);
+  },
+  total(){ return this.lines().reduce((a,l) => a + l.total, 0); }
+};
+function paintCart(){
+  const c = Cart.count(), el = $('#cartCount');
+  if (!el) return;
+  el.textContent = c;
+  el.classList.toggle('hide', c === 0);
+}
+
+/* ---------- views ---------- */
+function vHome(){
+  const cards = PRODUCTS.map(p => {
+    const pr = minPrice(p);
+    const sz = p.sizes.find(s => s.price === pr) || p.sizes[0];
+    const off = offPct(pr, sz.compare);
+    return `<a class="card" href="#/p/${p.slug}">
+      <div class="ph"><img src="${esc(p.img)}" alt="${esc(p.ar)}" loading="lazy">
+      ${off ? `<span class="tag">خصم ${off}%</span>` : ''}</div>
+      <h3>${esc(p.ar)}</h3>
+      <div class="br">${esc(p.brand)}</div>
+      <div class="pr">${money(pr)} ${sz.compare ? `<s>${money(sz.compare)}</s>` : ''} <em>· ${sz.ml} مل</em></div>
+    </a>`;
+  }).join('');
+
+  return `
+  <section class="hero">
+    <img src="https://assets.wuiltstore.com/cmvw2alk9029m01mshnql560h_kayan_slider_desktop_1600x500.webp" alt="كيان">
+    <div class="ov">
+      <h1>ريحتك هي عنوانك</h1>
+      <p>عطور أصلية بأحجام ٣٠ و٥٠ و١٠٠ مل — الدفع عند الاستلام والشحن لكل المحافظات.</p>
+      <a class="btn light" href="#shop">تسوّق الآن</a>
+    </div>
+  </section>
+  <div class="trust">
+    <div><b>دفع عند الاستلام</b>استلم وادفع</div>
+    <div><b>شحن لكل مصر</b>مجانًا فوق ${SHIP_FREE_OVER} ج.م</div>
+    <div><b>أصلي ١٠٠٪</b>مضمون</div>
+  </div>
+  <div class="wrap">
+    <section class="sec" id="shop">
+      <div class="sec-h"><h2>كل العطور</h2><span>${PRODUCTS.length} عطر</span></div>
+      <div class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="دوّر على عطر أو ماركة…" oninput="filterCards(this.value)">
+      </div>
+      <div class="grid" id="grid">${cards}</div>
+      <p id="noRes" class="hide" style="text-align:center;color:#7c7770;padding:30px 0">مفيش نتايج للبحث ده.</p>
+    </section>
+  </div>`;
+}
+
+function filterCards(q){
+  q = (q||'').trim().toLowerCase();
+  let n = 0;
+  document.querySelectorAll('#grid .card').forEach(c => {
+    const t = c.innerText.toLowerCase();
+    const ok = !q || t.includes(q);
+    c.classList.toggle('hide', !ok);
+    if (ok) n++;
+  });
+  $('#noRes').classList.toggle('hide', n > 0);
+}
+
+function vProduct(slug){
+  const p = bySlug(slug);
+  if (!p) return `<div class="wrap empty"><p>المنتج مش موجود.</p><a class="btn outline" href="#/">رجوع للمتجر</a></div>`;
+  const first = p.sizes[0];
+  const paras = (p.desc || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const isHead = /^(النوتات العطرية|النفحات|العائلة العطرية|النوع)/.test(l);
+    return `<p class="${isHead ? 'nh' : ''}">${esc(l)}</p>`;
+  }).join('');
+  const sizes = p.sizes.map((s,i) => `<button class="sz ${i===0?'on':''}" data-ml="${s.ml}" onclick="pickSize(this,${s.ml})">${s.ml} مل<small>${money(s.price)}</small></button>`).join('');
+  const related = PRODUCTS.filter(x => x.slug !== p.slug && x.brand === p.brand).slice(0,4);
+  const rel = (related.length ? related : PRODUCTS.filter(x => x.slug !== p.slug).slice(0,4)).map(x => {
+    const pr = minPrice(x);
+    return `<a class="card" href="#/p/${x.slug}"><div class="ph"><img src="${esc(x.img)}" alt="${esc(x.ar)}" loading="lazy"></div>
+      <h3>${esc(x.ar)}</h3><div class="br">${esc(x.brand)}</div><div class="pr">${money(pr)}</div></a>`;
+  }).join('');
+
+  return `<div class="wrap">
+    <div class="pd">
+      <div>
+        <div class="crumb"><a href="#/">المتجر</a> <span>/</span> <span>${esc(p.ar)}</span></div>
+        <div class="pimg"><img src="${esc(p.img)}" alt="${esc(p.ar)}"></div>
+      </div>
+      <div class="pinfo">
+        <div class="brandline">${esc(p.brand)}</div>
+        <h1>${esc(p.ar)}</h1>
+        <div class="en">${esc(p.en)}</div>
+        <div class="price">
+          <span class="now" id="pNow">${money(first.price)}</span>
+          <s id="pOld" class="${first.compare ? '' : 'hide'}">${first.compare ? money(first.compare) : ''}</s>
+          <span class="off ${offPct(first.price, first.compare) ? '' : 'hide'}" id="pOff">خصم ${offPct(first.price, first.compare)}%</span>
+        </div>
+        <span class="lbl">اختار الحجم</span>
+        <div class="sizes" id="sizes">${sizes}</div>
+        <span class="lbl">الكمية</span>
+        <div class="qty">
+          <button onclick="qtyStep(-1)" aria-label="أقل">−</button>
+          <span id="qtyVal">1</span>
+          <button onclick="qtyStep(1)" aria-label="أكتر">+</button>
+        </div>
+        <div class="pactions">
+          <button class="btn" onclick="addFromProduct('${p.slug}', false)">أضف للسلة</button>
+          <button class="btn gold" onclick="addFromProduct('${p.slug}', true)">اشتري الآن</button>
+        </div>
+        <div class="note">
+          <b>الدفع عند الاستلام.</b> بتستلم وتدفع للمندوب.<br>
+          <b>الشحن:</b> مجاني للطلبات فوق ${SHIP_FREE_OVER} ج.م، وأقل من كده حسب المحافظة.<br>
+          <b>الاستبدال:</b> خلال ٣ أيام لو العبوة مقفولة.
+        </div>
+        <div class="desc"><h2>وصف العطر</h2>${paras || '<p>' + esc(p.ar) + ' من ' + esc(p.brand) + '</p>'}</div>
+      </div>
+    </div>
+    <section class="sec">
+      <div class="sec-h"><h2>ممكن يعجبك كمان</h2><a href="#/" style="font-size:12.5px;color:#7c7770">شوف الكل</a></div>
+      <div class="grid">${rel}</div>
+    </section>
+  </div>
+  <div class="buybar">
+    <div class="bp" id="barPrice">${money(first.price)}<small>${first.ml} مل</small></div>
+    <button class="btn" onclick="addFromProduct('${p.slug}', false)">أضف للسلة</button>
+  </div>`;
+}
+
+let curSize = null, curQty = 1;
+function pickSize(btn, ml){
+  const p = bySlug(location.hash.split('/p/')[1]);
+  curSize = ml;
+  document.querySelectorAll('#sizes .sz').forEach(b => b.classList.toggle('on', b === btn));
+  const s = p.sizes.find(x => x.ml === ml);
+  $('#pNow').textContent = money(s.price);
+  const old = $('#pOld'), off = $('#pOff');
+  if (s.compare && s.compare > s.price){ old.textContent = money(s.compare); old.classList.remove('hide'); off.textContent = 'خصم ' + offPct(s.price, s.compare) + '%'; off.classList.remove('hide'); }
+  else { old.classList.add('hide'); off.classList.add('hide'); }
+  const bp = $('#barPrice'); if (bp) bp.innerHTML = money(s.price) + '<small>' + s.ml + ' مل</small>';
+}
+function qtyStep(d){
+  curQty = Math.max(1, Math.min(20, curQty + d));
+  $('#qtyVal').textContent = curQty;
+}
+function addFromProduct(slug, buyNow){
+  const p = bySlug(slug);
+  const ml = curSize || p.sizes[0].ml;
+  Cart.add(slug, ml, curQty);
+  curQty = 1;
+  if (buyNow) go('#/checkout'); else { toast('اتضاف للسلة'); }
+}
+function toast(msg){
+  let t = document.getElementById('toast');
+  if (!t){
+    t = document.createElement('div'); t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:78px;inset-inline:0;margin:auto;width:max-content;max-width:80%;background:#141414;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:99;opacity:0;transition:.2s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(t._t); t._t = setTimeout(() => t.style.opacity = '0', 1600);
+}
+
+function vCart(){
+  const lines = Cart.lines();
+  if (!lines.length){
+    return `<div class="wrap page"><div class="empty">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <p>السلة فاضية</p><a class="btn outline" href="#/" style="width:auto;padding:11px 26px">اختار عطر</a></div></div>`;
+  }
+  const total = Cart.total();
+  const shipTxt = total >= SHIP_FREE_OVER ? 'مجاني' : 'حسب المحافظة';
+  const items = lines.map(l => `<div class="citem">
+    <div class="th"><img src="${esc(l.img)}" alt="${esc(l.ar)}"></div>
+    <div class="in">
+      <h3>${esc(l.ar)}</h3>
+      <div class="m">${esc(l.en)} · ${l.ml} مل</div>
+      <div class="row">
+        <div class="qty">
+          <button onclick="chQty(${l.idx},${l.qty-1})">−</button><span>${l.qty}</span><button onclick="chQty(${l.idx},${l.qty+1})">+</button>
+        </div>
+        <div class="lp">${money(l.total)}</div>
+      </div>
+      <button class="rm" onclick="chQty(${l.idx},0)">شيل من السلة</button>
+    </div>
+  </div>`).join('');
+  return `<div class="wrap page">
+    <h1>سلة المشتريات</h1>
+    <div class="sub">${lines.reduce((a,l)=>a+l.qty,0)} قطعة</div>
+    ${items}
+    <div class="sum">
+      <div class="r"><span>الإجمالي</span><span>${money(total)}</span></div>
+      <div class="r"><span>الشحن</span><span>${shipTxt}</span></div>
+      <div class="r tot"><span>المطلوب دفعه للمندوب</span><span>${money(total)}${total >= SHIP_FREE_OVER ? '' : ' + شحن'}</span></div>
+    </div>
+    <div style="margin-top:16px"><a class="btn" href="#/checkout">إتمام الأوردر</a></div>
+    <div style="text-align:center;margin-top:12px"><a href="#/" style="font-size:13px;color:#7c7770">كمّل تسوق</a></div>
+  </div>`;
+}
+function chQty(idx, q){ Cart.setQty(idx, q); render(); }
+
+function vCheckout(){
+  const lines = Cart.lines();
+  if (!lines.length) { location.hash = '#/cart'; return ''; }
+  const total = Cart.total();
+  const items = lines.map(l => `<div class="li"><span>${esc(l.ar)} · ${l.ml} مل × ${l.qty}</span><span>${money(l.total)}</span></div>`).join('');
+  const opts = GOVS.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  return `<div class="wrap page">
+    <h1>بيانات الأوردر</h1>
+    <div class="sub">املأ البيانات واختار المحافظة، والدفع عند الاستلام.</div>
+    <form id="coForm" class="co" onsubmit="submitOrder(event)" novalidate>
+      <div>
+        <div class="cod">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20"/></svg>
+          <div><b>الدفع عند الاستلام</b><span>بتدفع للمندوب لما الأوردر يوصلك.</span></div>
+        </div>
+        <div class="field" id="f-name">
+          <label for="name">الاسم بالكامل</label>
+          <input id="name" name="name" autocomplete="name" placeholder="مثال: مصطفى جمال">
+          <div class="err">اكتب الاسم بالكامل</div>
+        </div>
+        <div class="field" id="f-phone">
+          <label for="phone">رقم الموبايل</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="11">
+          <div class="err">اكتب رقم موبايل مصري صحيح (١١ رقم)</div>
+        </div>
+        <div class="two">
+          <div class="field" id="f-gov">
+            <label for="gov">المحافظة</label>
+            <select id="gov" name="gov"><option value="">اختار</option>${opts}</select>
+            <div class="err">اختار المحافظة</div>
+          </div>
+          <div class="field" id="f-city">
+            <label for="city">المدينة / المنطقة</label>
+            <input id="city" name="city" placeholder="مثال: سموحة">
+            <div class="err">اكتب المدينة أو المنطقة</div>
+          </div>
+        </div>
+        <div class="field" id="f-addr">
+          <label for="addr">العنوان بالتفصيل</label>
+          <textarea id="addr" name="addr" placeholder="اسم الشارع، رقم العمارة، الدور، علامة مميزة"></textarea>
+          <div class="err">اكتب العنوان بالتفصيل</div>
+        </div>
+        <div class="field">
+          <label for="notes">ملاحظات (اختياري)</label>
+          <input id="notes" name="notes" placeholder="وقت مناسب للتوصيل، ملاحظة على العطر…">
+        </div>
+        <button class="btn" type="submit" id="coBtn" style="margin-top:6px">تأكيد الأوردر</button>
+        <p style="font-size:11.5px;color:#7c7770;text-align:center;margin:10px 0 0">بالضغط على تأكيد، بياناتك بتوصلنا على واتساب وفي سجل الطلبات.</p>
+      </div>
+      <div class="paysum">
+        <h3>ملخص الأوردر</h3>
+        ${items}
+        <div class="li"><span>الشحن</span><span>${total >= SHIP_FREE_OVER ? 'مجاني' : 'حسب المحافظة'}</span></div>
+        <div class="tot"><span>الإجمالي</span><span>${money(total)}</span></div>
+      </div>
+    </form>
+  </div>`;
+}
+
+function validate(){
+  const f = {
+    name: $('#name').value.trim(),
+    phone: $('#phone').value.replace(/\s|-/g,''),
+    gov: $('#gov').value,
+    city: $('#city').value.trim(),
+    addr: $('#addr').value.trim()
+  };
+  let ok = true;
+  const set = (id, bad) => { $('#' + id).classList.toggle('bad', bad); if (bad) ok = false; };
+  set('f-name', f.name.length < 3);
+  set('f-phone', !/^01[0125][0-9]{8}$/.test(f.phone));
+  set('f-gov', !f.gov);
+  set('f-city', f.city.length < 2);
+  set('f-addr', f.addr.length < 8);
+  return ok ? f : null;
+}
+
+function orderId(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  const stamp = String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate());
+  const rnd = Math.floor(1000 + Math.random()*9000);
+  return 'KY-' + stamp + '-' + rnd;
+}
+
+function waText(o){
+  let t = 'أوردر جديد من متجر ' + STORE_NAME + '\n';
+  t += 'رقم الأوردر: ' + o.id + '\n\n';
+  t += 'الاسم: ' + o.name + '\n';
+  t += 'الموبايل: ' + o.phone + '\n';
+  t += 'المحافظة: ' + o.gov + '\n';
+  t += 'المدينة: ' + o.city + '\n';
+  t += 'العنوان: ' + o.address + '\n\n';
+  t += 'المنتجات:\n';
+  o.items.forEach(i => { t += '• ' + i.name + ' — ' + i.ml + ' مل × ' + i.qty + ' = ' + i.total + ' ج.م\n'; });
+  t += '\nالإجمالي: ' + o.total + ' ج.م';
+  t += '\nالشحن: ' + (o.total >= SHIP_FREE_OVER ? 'مجاني' : 'حسب المحافظة');
+  if (o.notes) t += '\nملاحظات: ' + o.notes;
+  return t;
+}
+function waLink(o){ return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(waText(o)); }
+
+async function submitOrder(e){
+  e.preventDefault();
+  const f = validate();
+  if (!f){ document.querySelector('.field.bad input, .field.bad select, .field.bad textarea')?.focus(); return; }
+  const lines = Cart.lines();
+  const o = {
+    id: orderId(),
+    date: new Date().toISOString(),
+    name: f.name, phone: f.phone, gov: f.gov, city: f.city, address: f.addr,
+    notes: $('#notes').value.trim(),
+    items: lines.map(l => ({name: l.ar + ' (' + l.en + ')', ml: l.ml, qty: l.qty, price: l.price, total: l.total})),
+    total: Cart.total(),
+    shipping: Cart.total() >= SHIP_FREE_OVER ? 'free' : 'by_governorate',
+    source: 'web'
+  };
+  const btn = $('#coBtn');
+  btn.disabled = true; btn.textContent = 'جاري تأكيد الأوردر…';
+  try { localStorage.setItem('kayan_last_order', JSON.stringify(o)); } catch(err){}
+  try { window.open(waLink(o), '_blank'); } catch(err){}
+  try {
+    await fetch(ORDER_ENDPOINT, {
+      method: 'POST', mode: 'no-cors', keepalive: true,
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(o)
+    });
+  } catch(err){ /* الشيت مش متاح — الواتساب فيه نسخة */ }
+  Cart.clear();
+  window.__lastOrder = o;
+  location.hash = '#/done/' + o.id;
+}
+
+function vDone(id){
+  const o = window.__lastOrder || (() => { try { return JSON.parse(localStorage.getItem('kayan_last_order')); } catch(e){ return null; } })();
+  const link = o ? waLink(o) : ('https://wa.me/' + WA_NUMBER);
+  return `<div class="done">
+    <div class="ck"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1>تم تسجيل أوردرك</h1>
+    <p>هنكلمك على واتساب لتأكيد الأوردر قبل الشحن.</p>
+    <div class="oid">${esc(id)}</div>
+    <a class="btn wa" href="${link}" target="_blank" rel="noopener">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.2-1.3c1.4.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C4 15 3.5 13.5 3.5 12 3.5 7.3 7.3 3.5 12 3.5S20.5 7.3 20.5 12 16.7 20.2 12 20.2z"/></svg>
+      ابعت الأوردر على واتساب
+    </a>
+    <p style="font-size:11.5px;margin-bottom:18px">لو الواتساب مفتحش لوحده، اضغط الزر ده.</p>
+    <a class="btn outline" href="#/">رجوع للمتجر</a>
+  </div>`;
+}
+
+function vPolicy(which){
+  const upd = '<p class="upd">آخر تحديث: يناير ٢٠٢٧</p>';
+  if (which === 'shipping') return `<div class="wrap policy">
+    <h1>سياسة الشحن</h1>${upd}
+    <h2>بنشحن فين؟</h2>
+    <p>بنشحن لكل محافظات مصر عن طريق شركات الشحن والتوصيل. التوصيل للمنزل أو للعمل، حسب العنوان اللي هتكتبه في الأوردر.</p>
+    <h2>الشحن بياخد قد إيه؟</h2>
+    <p>القاهرة والجيزة والإسكندرية: من ١ لـ ٣ أيام عمل.<br>باقي المحافظات: من ٢ لـ ٥ أيام عمل.</p>
+    <h2>مصاريف الشحن</h2>
+    <p>الشحن مجاني للطلبات اللي فوق ${SHIP_FREE_OVER} جنيه. الطلبات الأقل من كده، مصاريف الشحن بتتحدد حسب المحافظة وبنبلغك بيها على واتساب قبل ما نأكد الشحن.</p>
+    <h2>الدفع</h2>
+    <p>الدفع عند الاستلام كاش للمندوب. مفيش أي مقدم ومفيش رسوم إضافية.</p>
+    <h2>متابعة الأوردر</h2>
+    <p>بعد ما تأكد الأوردر، بنتواصل معاك على واتساب لتأكيد العنوان وميعاد التوصيل.</p>
+  </div>`;
+  if (which === 'returns') return `<div class="wrap policy">
+    <h1>الاستبدال والاسترجاع</h1>${upd}
+    <h2>الاستبدال</h2>
+    <p>لو وصلك عطر غلط أو العبوة بايظة، بنستبدله ببلاش خلال ٣ أيام من الاستلام، بشرط إن العبوة تبقى مقفولة بغلافها الأصلي.</p>
+    <h2>الاسترجاع</h2>
+    <p>لو غيّرت رأيك، بترجع العبوة مقفولة ومتفتحتش خلال ٣ أيام، وبنردلك المبلغ بعد ما نتأكد إن العبوة حالتها سليمة. العطور اللي اتفتحت مش بترجع لأسباب صحية.</p>
+    <h2>إزاي أطلب استبدال أو استرجاع؟</h2>
+    <p>كلّمنا على واتساب 01070023113 وابعت رقم الأوردر وصورة العبوة، وهنرتب معاك.</p>
+    <h2>مصاريف الإرجاع</h2>
+    <p>لو الغلط مننا (عطر غلط أو بايظ) بنتحمل مصاريف الشحن. لو الإرجاع بسبب تغيير الرأي، مصاريف الشحن بتبقى على العميل.</p>
+  </div>`;
+  if (which === 'contact') return `<div class="wrap policy">
+    <h1>تواصل معنا</h1>${upd}
+    <p>أي سؤال عن عطر أو أوردر، كلّمنا على واتساب وهنرد عليك في أسرع وقت.</p>
+    <p><b>واتساب:</b> <a href="https://wa.me/201070023113" style="color:#b08d57">01070023113</a></p>
+    <p><b>مواعيد الرد:</b> كل يوم من ١٠ صباحًا لـ ١٠ مساءً.</p>
+  </div>`;
+  return `<div class="wrap policy">
+    <h1>سياسة الخصوصية</h1>${upd}
+    <h2>بنجمع إيه؟</h2>
+    <p>بنجمع بس اللي محتاجينه عشان نوصل الأوردر: الاسم، رقم الموبايل، المحافظة والعنوان، والملاحظات اللي بتكتبها.</p>
+    <h2>بنستخدمه في إيه؟</h2>
+    <p>في تأكيد الأوردر، التوصيل، وخدمة العملاء بس. مش بنبيع بياناتك ولا بنشاركها مع أي حد غير شركة الشحن اللي بتوصلك الأوردر.</p>
+    <h2>التخزين</h2>
+    <p>بيانات الأوردرات محفوظة عندنا في سجل طلبات خاص، والوصول ليه مقصور على المتجر.</p>
+    <h2>حقوقك</h2>
+    <p>تقدر تطلب مننا في أي وقت تعرف بياناتك المحفوظة أو تطلب مسحها، عن طريق واتساب 01070023113.</p>
+    <h2>ملفات الكوكيز</h2>
+    <p>الموقع بيستخدم التخزين المحلي في المتصفح بس عشان يحفظ سلة المشتريات على جهازك.</p>
+  </div>`;
+}
+
+/* ---------- router ---------- */
+function render(){
+  const h = location.hash || '#/';
+  let html = '', title = 'كيان | عطور أصلية';
+  if (h === '#/' || h === '#' || h === '') { html = vHome(); }
+  else if (h.startsWith('#/p/')) { const p = bySlug(h.slice(4)); html = vProduct(h.slice(4)); if (p) title = p.ar + ' | كيان'; curSize = null; }
+  else if (h === '#/cart') { html = vCart(); title = 'السلة | كيان'; }
+  else if (h === '#/checkout') { html = vCheckout(); title = 'إتمام الأوردر | كيان'; }
+  else if (h.startsWith('#/done/')) { html = vDone(h.slice(7)); title = 'تم الأوردر | كيان'; }
+  else if (h.startsWith('#/page/')) { html = vPolicy(h.slice(7)); title = 'كيان'; }
+  else html = vHome();
+  $('#app').innerHTML = html;
+  document.title = title;
+  paintCart();
+  if (h === '#/') { const q = $('#q'); if (q && q.value) filterCards(q.value); }
+}
+window.addEventListener('hashchange', render);
+window.addEventListener('DOMContentLoaded', () => {
+  $('#yr').textContent = new Date().getFullYear();
+  render();
+});
+if (document.readyState !== 'loading') { $('#yr').textContent = new Date().getFullYear(); render(); }
+</script>
+</body>
+</html>
