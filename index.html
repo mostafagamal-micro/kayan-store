@@ -98,8 +98,10 @@ header.site.dark .brand,header.site.dark .ico{color:#fff}
 
 /* section */
 .sec{padding:64px 0}
-.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:26px}
-.sec-h h2{font-family:var(--serif);font-size:clamp(26px,7.4vw,42px);font-weight:400;line-height:1.15;margin:6px 0 0;letter-spacing:-.01em}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+.sec-h>div{flex:1 1 auto;min-width:0}
+.sec-h .cnt{flex:none;white-space:nowrap}
+.sec-h h2{font-family:var(--serif);font-size:clamp(24px,6.6vw,42px);font-weight:400;line-height:1.2;margin:6px 0 0;letter-spacing:-.01em;overflow-wrap:break-word}
 .sec-h .cnt{font-size:11px;color:var(--muted);letter-spacing:.18em}
 
 /* grid */
@@ -265,7 +267,7 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 .cats button{border:1px solid var(--line);background:#fff;padding:8px 14px;font-size:12px;letter-spacing:.04em;
   color:var(--ink);border-radius:100px;transition:all .3s var(--ease)}
 .cats button.on{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
-.cats .cn{margin-inline-start:auto;font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
+.cats .cn{margin-inline-start:auto;font-size:10.5px;letter-spacing:.14em;color:var(--muted);white-space:nowrap}
 .adm select{width:100%;border:1px solid var(--line);background:#fff;padding:11px 12px;font-family:inherit;font-size:14px;
   color:var(--ink);border-radius:2px;outline:none;appearance:none;
   background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237A7268' stroke-width='1.4'/%3E%3C/svg%3E");
@@ -413,7 +415,7 @@ function catBar(n){
   return `<div class="cats">
     <button class="${CATF===''?'on':''}" onclick="setCat('')">الكل</button>
     ${CATS3.map(c=>`<button class="${CATF===c?'on':''}" onclick="setCat('${c}')">${c}</button>`).join('')}
-    <span class="cn">${ar(n)} عطر</span></div>`;
+  </div>`;
 }
 
 /* ---------- remote catalog (لوحة المنتجات) ---------- */
