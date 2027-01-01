@@ -355,7 +355,7 @@ body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
 .bcard img{width:52px;height:64px;object-fit:cover;border-radius:6px;background:var(--ivory2);flex:none}
 .bcard .bi{flex:1;min-width:0}
 .bcard b{display:block;font-family:var(--serif);font-size:14.5px;line-height:1.3}
-.bcard i{font-style:normal;font-size:9px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.bcard i{font-style:normal;font-size:10.5px;letter-spacing:.06em;color:var(--muted)}
 .bcard span{display:block;font-size:11.5px;color:#4a443d;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bcard button{font-size:11px;padding:8px 11px;background:var(--ink);color:var(--ivory);border-radius:8px;white-space:nowrap;flex:none}
 .bsz{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -1631,6 +1631,15 @@ function bNorm(s){
 }
 const bToks = s => bNorm(s).split(' ').filter(Boolean);
 function bAny(toks, words){ for(var i=0;i<words.length;i++){ if(toks.indexOf(words[i])>=0) return words[i]; } return ''; }
+const bmoney = n => ar(money(n));
+const BOT_BRAND_AR_NAME = {
+  'Xerjoff':'زيرجوف','Rabanne':'رابان','Lacoste':'لاكوست','Lattafa':'لطافة','Tom Ford':'توم فورد',
+  'Burberry':'بربري','Dior':'ديور','Louis Vuitton':'لويس فيتون','Parfums de Marly':'مارلي',
+  'Clive Christian':'كلايف كريستيان','Essential Parfums':'إسنشيال','Giardini di Toscana':'جيارديني',
+  'Arabian Oud':'العربية للعود','Jacques Bogart':'بوجارت','Nautica':'نوتيكا','Tommy Hilfiger':'تومي',
+  'By Kilian':'كيليان','Rosendo Mateu':'روسيندو'
+};
+const bBrandAr = p => BOT_BRAND_AR_NAME[p.brand] || p.brand;
 function bStrip(html){ return String(html||'').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); }
 
 /* ---------- مفردات الفهم ---------- */
@@ -1869,14 +1878,14 @@ function bVoiceResult(txt){
   const mic = document.getElementById('botMic'); if(mic) mic.classList.remove('on');
   const inp = document.getElementById('botInput'); if(inp) inp.value = '';
   const v = String(txt||'').trim();
-  if(!v){ bSay('مسمعتش حاجة. جرب تاني أو اكتب.', {speak:false}); return; }
+  if(!v){ bSay('مسمعتش حاجة، جرّب تاني.', {speak:false}); return; }
   bUser(v);
 }
 function bMic(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = document.getElementById('botMic');
   if(!SR){
-    bSay('المتصفح ده مش بيدعم الإدخال بالصوت. اكتب لي وأنا هساعدك عادي.', {speak:false});
+    bSay('المايك مش متاح في المتصفح ده — اكتب وأنا أساعدك.', {speak:false});
     return;
   }
   if(BOT.listening){ try{ BOT.rec.stop(); }catch(e){} return; }
@@ -1886,9 +1895,9 @@ function bMic(){
     r.lang = 'ar-EG'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
     r.onstart = function(){
       BOT.listening = true; if(mic) mic.classList.add('on');
-      bSay('اتفضل اتكلم…', {speak:false});
+      bSay('اتفضل…', {speak:false});
       clearTimeout(BOT.micTimer);
-      BOT.micTimer = setTimeout(function(){ if(BOT.listening){ try{ r.stop(); }catch(e){} BOT.listening=false; if(mic) mic.classList.remove('on'); bSay('مسمعتش حاجة. جرب تاني أو اكتب.', {speak:false}); } }, 12000);
+      BOT.micTimer = setTimeout(function(){ if(BOT.listening){ try{ r.stop(); }catch(e){} BOT.listening=false; if(mic) mic.classList.remove('on'); bSay('مسمعتش حاجة، جرّب تاني.', {speak:false}); } }, 12000);
     };
     r.onresult = function(ev){
       let txt = '', fin = false;
@@ -1903,22 +1912,22 @@ function bMic(){
     r.onerror = function(ev){
       BOT.listening = false; if(mic) mic.classList.remove('on');
       const code = ev && ev.error;
-      if(code==='not-allowed' || code==='service-not-allowed') bSay('الميكروفون مش مسموح. اسمح للمتصفح بالميكروفون وجرب تاني، أو اكتب.', {speak:false});
-      else if(code==='no-speech') bSay('مسمعتش حاجة. جرب تاني أو اكتب.', {speak:false});
-      else bSay('حصلت مشكلة في الصوت. اكتب لي وأنا معاك.', {speak:false});
+      if(code==='not-allowed' || code==='service-not-allowed') bSay('المتصفح رافض المايك. اسمح له بالميكروفون أو اكتب.', {speak:false});
+      else if(code==='no-speech') bSay('مسمعتش حاجة، جرّب تاني.', {speak:false});
+      else bSay('المايك مش راضي يشتغل — اكتب وأنا معاك.', {speak:false});
     };
     r.onend = function(){ BOT.listening = false; if(mic) mic.classList.remove('on'); };
     r.start();
   }catch(e){
     BOT.listening = false; if(mic) mic.classList.remove('on');
-    bSay('مش قادر أفتح الميكروفون. اكتب لي وأنا هساعدك.', {speak:false});
+    bSay('المايك مش راضي يفتح — اكتب وأنا معاك.', {speak:false});
   }
 }
 
 /* ---------- منطق المحادثة ---------- */
 function bGreet(){
-  bSay('أهلاً بيك في كيان 👋\nأنا مساعد المتجر. أقدر أرشحلك عطر على مزاجك وأعملك الأوردر على طول.\n\nعايز عطر رجالي ولا حريمي؟ ولا ليه مناسبة معينة؟');
-  bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'للجنسين'},{label:'حاجة للشغل'},{label:'أرخص حاجة عندكم'}]);
+  bSay('أهلاً بيك في كيان 👋\nعايز عطر لإيه؟ رجالي ولا حريمي؟ ولا في مناسبة معينة؟');
+  bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'للجنسين'},{label:'حاجة للشغل'},{label:'أرخص حاجة'}]);
 }
 function bReset(){
   BOT.step='idle'; BOT.pick=null; BOT.size=null; BOT.order=null; BOT.results=[]; BOT.shown=0;
@@ -1926,20 +1935,19 @@ function bReset(){
 }
 function bCard(p){
   const s = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; })[0];
-  return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b><i>'+esc(p.brand)+'</i>'+
-    '<span>'+ar(s.ml)+' مل · '+money(s.price)+'</span></div>'+
+  return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b><i>'+esc(bBrandAr(p))+'</i>'+
+    '<span>'+ar(s.ml)+' مل · '+bmoney(s.price)+'</span></div>'+
     '<button type="button" data-act="pick" data-slug="'+esc(p.slug)+'">اختار</button></div>';
 }
 function bShowResults(list, budgetMiss, q){
   BOT.results = list; BOT.shown = Math.min(3, list.length);
   if(!list.length){
-    bSay('مفيش عندي عطر يطابق الطلب ده دلوقتي. تحب أوريك المتاح كله؟');
+    bSay('مفيش عندنا حاجة بالوصف ده. تحب أوريك الموجود؟');
     bSetChips([{label:'وريني المتاح'},{label:'عطور رجالي',send:'رجالي'},{label:'عطور حريمي',send:'حريمي'}]);
     return;
   }
-  let intro = 'لقيتلك ';
-  if(budgetMiss) intro = 'مفيش عطر في حدود '+money(q.budget)+'، بس دي أقرب حاجات عندنا: ';
-  else intro = 'لقيتلك '+ar(BOT.shown)+' عطور قريبين من طلبك:';
+  let intro = 'شوف دول:';
+  if(budgetMiss) intro = 'مفيش في حدود '+bmoney(q.budget)+'، بس دول أقرب حاجات:';
   bSay(intro);
   const box = list.slice(0, BOT.shown).map(bCard).join('');
   bPush('bot', box);
@@ -1952,17 +1960,28 @@ function bShowResults(list, budgetMiss, q){
 }
 function bMore(){
   const list = BOT.results;
-  if(BOT.shown >= list.length){ bSay('دول كل اللي عندي في الطلب ده. تحب أوسّع البحث؟'); bSetChips([{label:'وريني المتاح كله'},{label:'رجالي',send:'رجالي'},{label:'حريمي',send:'حريمي'}]); return; }
+  if(BOT.shown >= list.length){ bSay('دول كل اللي عندنا في الطلب ده.'); bSetChips([{label:'وريني المتاح كله'},{label:'رجالي',send:'رجالي'},{label:'حريمي',send:'حريمي'}]); return; }
   const next = list.slice(BOT.shown, BOT.shown+3);
   BOT.shown += next.length;
   bPush('bot', next.map(bCard).join(''));
+  bSetChips([{label:'شوف غيرهم'},{label:'السلة'}]);
+}
+function bCheaper(){
+  const all = (BOT.results||[]).slice();
+  if(!all.length){ bSay('تحب أوريك إيه؟'); bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'أرخص حاجة'}]); return; }
+  const shownMin = Math.min.apply(null, all.slice(0,BOT.shown).map(minP));
+  const cheaper = all.filter(function(p){ return minP(p) < shownMin; }).sort(function(a,b){ return minP(a)-minP(b); });
+  if(!cheaper.length){ bSay('دول أرخص اللي عندنا في الطلب ده.'); return; }
+  BOT.results = cheaper; BOT.shown = Math.min(3, cheaper.length);
+  bSay('دول أرخص:');
+  bPush('bot', cheaper.slice(0,3).map(bCard).join(''));
   bSetChips([{label:'شوف غيرهم'},{label:'السلة'}]);
 }
 function bPick(slug){
   const p = bySlug(slug); if(!p) return;
   BOT.pick = p;
   const sizes = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; });
-  bSay('اختيار حلو ✨ '+p.ar+' من '+p.brand+'.\nالمقاسات المتاحة:');
+  bSay(p.ar+' — المقاسات المتاحة:');
   bPush('bot', '<div class="bsz">'+sizes.map(function(s){
     return '<button type="button" data-act="size" data-slug="'+esc(p.slug)+'" data-ml="'+s.ml+'">'+ar(s.ml)+' مل · '+money(s.price)+'</button>';
   }).join('')+'</div>');
@@ -1971,25 +1990,24 @@ function bPick(slug){
 function bSize(slug, ml){
   const p = bySlug(slug); if(!p) return;
   const s = p.sizes.filter(function(x){ return x.ml===ml; })[0];
-  if(!s){ bSay('المقاس ده مش متاح دلوقتي.'); return; }
+  if(!s){ bSay('المقاس ده مش متاح.'); return; }
   BOT.size = s;
   Cart.add(p.slug, s.ml, 1);
-  bSay('تمام، '+p.ar+' '+ar(s.ml)+' مل ('+money(s.price)+') اتضاف للسلة ✅');
   const t = totals();
-  bSay('إجمالي السلة دلوقتي '+money(t.sub)+' قبل الشحن.\nتحب نكمّل الأوردر؟');
+  bSay(p.ar+' '+ar(s.ml)+' مل — '+bmoney(s.price)+'، ضفته للسلة ✅\nالسلة بقت '+bmoney(t.sub)+' قبل الشحن. نكمّل الأوردر؟');
   bSetChips([{label:'أيوة كمّل'},{label:'لسه بتفرج'},{label:'السلة'}]);
   BOT.step = 'confirmAdd';
 }
 function bStartOrder(){
   BOT.order = {name:'',phone:'',gov:'',city:'',addr:''};
   BOT.step = 'askName';
-  bSay('تمام. الاسم بالكامل؟');
+  bSay('الاسم بالكامل؟');
   bSetChips([]);
 }
-function bAskPhone(){ BOT.step='askPhone'; bSay('رقم الموبايل؟ (١١ رقم يبدأ بـ ٠١)'); }
+function bAskPhone(){ BOT.step='askPhone'; bSay('الموبايل؟'); }
 function bAskGov(){
   BOT.step='askGov';
-  bSay('اختار المحافظة:');
+  bSay('المحافظة؟');
   const box = document.getElementById('botChips');
   if(box){
     box.innerHTML = '<select id="botGov">'+GOVS.map(function(g){ return '<option value="'+esc(g)+'">'+esc(g)+'</option>'; }).join('')+'</select>'+
@@ -2003,25 +2021,25 @@ function bAskGov(){
 function bAskCity(){
   BOT.step='askCity';
   const list = (CITIES[BOT.order.gov]||[]).slice(0,6);
-  bSay('مدينتك أو منطقتك في '+BOT.order.gov+'؟');
+  bSay('المدينة أو المنطقة في '+BOT.order.gov+'؟');
   bSetChips(list.map(function(c){ return {label:c}; }).concat([{label:'أكتبها بنفسي'}]));
 }
-function bAskAddr(){ BOT.step='askAddr'; bSay('العنوان بالتفصيل: الشارع، رقم العمارة، الدور، وعلامة مميزة.'); bSetChips([]); }
+function bAskAddr(){ BOT.step='askAddr'; bSay('العنوان: الشارع ورقم العمارة والدور، وأي علامة مميزة.'); bSetChips([]); }
 function bSummary(){
   const L = Cart.lines();
   const t = totals(BOT.order.gov);
   const fee = t.free ? 0 : (shipFee(BOT.order.gov)||0);
-  const lines = L.map(function(l){ return '• '+l.ar+' — '+ar(l.ml)+' مل × '+ar(l.qty)+' = '+money(l.total); }).join('\n');
-  const txt = 'ملخص الأوردر:\n'+lines+'\n\nالاسم: '+BOT.order.name+'\nالموبايل: '+BOT.order.phone+
-    '\nالمحافظة: '+BOT.order.gov+'\nالمدينة: '+BOT.order.city+'\nالعنوان: '+BOT.order.addr+
-    '\n\nالشحن: '+(fee? money(fee):'مجاني')+'\nالإجمالي: '+money(t.goods+fee)+' (الدفع عند الاستلام)';
+  const lines = L.map(function(l){ return '• '+l.ar+' — '+ar(l.ml)+' مل × '+ar(l.qty)+' = '+bmoney(l.total); }).join('\n');
+  const txt = 'الأوردر:\n'+lines+'\n\n'+BOT.order.name+'\n'+BOT.order.phone+
+    '\n'+BOT.order.gov+' — '+BOT.order.city+'\n'+BOT.order.addr+
+    '\n\nالشحن: '+(fee? bmoney(fee):'مجاني')+'\nالإجمالي: '+bmoney(t.goods+fee)+' دفع عند الاستلام';
   BOT.step='confirmOrder';
   bSay(txt);
   bSetChips([{label:'أكّد الأوردر'},{label:'أعدّل حاجة',send:'تعديل'},{label:'إلغاء'}]);
 }
 function bSubmit(){
   const L = Cart.lines();
-  if(!L.length){ bSay('السلة فاضية. تحب نختار عطر الأول؟'); BOT.step='idle'; return; }
+  if(!L.length){ bSay('السلة فاضية — نختار عطر الأول؟'); BOT.step='idle'; return; }
   const o = BOT.order||{};
   const t = totals(o.gov);
   const fee = t.free ? 0 : (shipFee(o.gov)||0);
@@ -2029,7 +2047,7 @@ function bSubmit(){
   const order = {
     id: orderId(), date: new Date().toISOString(),
     name:o.name, phone:o.phone, gov:o.gov, city:o.city, address:o.addr, notes:'أوردر من مساعد المتجر',
-    items: L.map(function(l){ return {name:l.ar+' ('+l.en+')', ml:l.ml, qty:l.qty, price:l.price, total:l.total}; }),
+    items: L.map(function(l){ return {name:l.ar, ml:l.ml, qty:l.qty, price:l.price, total:l.total}; }),
     subtotal: t.sub, bundle: t.bundle, promo: !!promo, promoCode: promo?promo.code:'', promoOff: t.promoOff,
     shippingFee: fee, total: t.goods+fee, shipping: t.free?'free':'by_governorate', source:'bot'
   };
@@ -2042,12 +2060,11 @@ function bSubmit(){
   try{ localStorage.setItem('kayan2_last', JSON.stringify(order)); }catch(e){}
   Cart.clear();
   BOT.step='done';
-  bSay('تم تسجيل أوردرك ✅\nرقم الأوردر: '+order.id+'\nالإجمالي: '+money(order.total)+' (الدفع عند الاستلام).\nهنكلمك على واتساب لتأكيد الأوردر قبل الشحن.');
-  bSay('لو واتساب مفتحش لوحده، اضغط زر الواتساب تحت.', {speak:false});
-  bSetChips([{label:'تتبّع أوردر',send:'تتبع'},{label:'عطر تاني',send:'عايز عطر تاني'}]);
+  bSay('تم ✅ رقم أوردرك '+order.id+'\nالإجمالي '+bmoney(order.total)+' دفع عند الاستلام.\nبعتناه على واتساب، وهنأكد معاك قبل الشحن.');
+  bSetChips([{label:'تتبّع أوردر',send:'تتبع'},{label:'عطر تاني',send:'عايز عطر'}]);
 }
 function bHelp(){
-  bSay('أقدر أساعدك في: ترشيح عطر على مزاجك، مقاسات وأسعار، وإتمام الأوردر (دفع عند الاستلام).\nالشحن ٦٥–١٠٠ ج.م حسب المحافظة، ومجاني فوق ٢٠٠٠ ج.م.');
+  bSay('أساعدك تختار عطر وتعمّل أوردر — الدفع عند الاستلام.');
   bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'حاجة للشغل'},{label:'السلة'}]);
 }
 
@@ -2057,12 +2074,12 @@ function bHandle(text){
 
   /* خطوات جمع بيانات الأوردر */
   if(BOT.step==='askName'){
-    if(raw.length<3){ bSay('اكتب الاسم بالكامل من فضلك.'); return; }
+    if(raw.length<3){ bSay('اكتب الاسم بالكامل.'); return; }
     BOT.order.name = raw.slice(0,60); bAskPhone(); return;
   }
   if(BOT.step==='askPhone'){
     const ph = raw.replace(/[^0-9]/g,'').replace(/^20/,'0');
-    if(!/^01[0125][0-9]{8}$/.test(ph)){ bSay('رقم الموبايل لازم ١١ رقم ويبدأ بـ ٠١ (مثال 01012345678).'); return; }
+    if(!/^01[0125][0-9]{8}$/.test(ph)){ bSay('الرقم لازم ١١ رقم ويبدأ بـ ٠١ — زي ٠١٠١٢٣٤٥٦٧٨.'); return; }
     BOT.order.phone = ph; bAskGov(); return;
   }
   if(BOT.step==='askGov'){
@@ -2080,13 +2097,13 @@ function bHandle(text){
     BOT.order.city = raw.slice(0,40); bAskAddr(); return;
   }
   if(BOT.step==='askAddr'){
-    if(raw.length<8){ bSay('العنوان محتاج تفاصيل أكتر: الشارع ورقم العمارة والدور.'); return; }
+    if(raw.length<8){ bSay('العنوان محتاج تفاصيل أكتر — الشارع والعمارة والدور.'); return; }
     BOT.order.addr = raw.slice(0,160); bSummary(); return;
   }
   if(BOT.step==='confirmOrder'){
     if(/اكد|أكد|تاكيد|تأكيد|تمام|ايوة|ايوه|موافق/.test(t)){ bSubmit(); return; }
     if(/تعديل|اعدل|أعدل/.test(t)){ bStartOrder(); return; }
-    if(/الغاء|إلغاء|بلاش/.test(t)){ BOT.step='idle'; bSay('تمام، لغيت الأوردر. تحت أمرك في أي وقت.'); bSetChips([{label:'عايز عطر تاني'}]); return; }
+    if(/الغاء|إلغاء|بلاش|^لا$|^لأ$/.test(t)){ BOT.step='idle'; bSay('تمام، لغيت الأوردر.'); bSetChips([{label:'عطر تاني',send:'عايز عطر'}]); return; }
   }
 
   /* أوامر عامة */
@@ -2098,7 +2115,7 @@ function bHandle(text){
     return;
   }
   if(/شحن|توصيل|الشحن بكام/.test(t) && !/عطر|عايز/.test(t)){
-    bSay('الشحن: القاهرة والجيزة والإسكندرية ٦٥ ج.م، الدلتا والقناة ٧٥ ج.م، الصعيد ٨٥ ج.م، البحر الأحمر وسيناء ومطروح ١٠٠ ج.م، وبني سويف مجاني.\nومجاني فوق ٢٠٠٠ ج.م.');
+    bSay('الشحن ٦٥ ج.م للقاهرة والجيزة والإسكندرية، ٧٥ للدلتا والقناة، ٨٥ للصعيد، ١٠٠ للبحر الأحمر وسينا ومطروح، وبني سويف مجاني.\nوفوق ٢٠٠٠ ج.م الشحن مجاني.');
     bSetChips([{label:'عايز عطر'},{label:'السلة'}]);
     return;
   }
@@ -2108,17 +2125,21 @@ function bHandle(text){
     bSetChips([{label:'عايز عطر'},{label:'السلة'}]);
     return;
   }
-  if(/^(اهلا|أهلا|هاي|هلا|السلام|سلام|هاي)$/.test(t) || /ازيك|عامل ايه/.test(t)){ bSay('أهلاً بيك 👋 عايز عطر لإيه؟'); bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'حاجة للشغل'}]); return; }
+  if(/^(اهلا|أهلا|هاي|هلا|السلام|سلام|هاي)$/.test(t) || /ازيك|عامل ايه/.test(t)){ bSay('أهلاً 👋 عايز عطر لإيه؟'); bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'حاجة للشغل'}]); return; }
 
   /* موافقة على المتابعة */
   if(BOT.step==='confirmAdd'){
-    if(/لسه|بفرج|مش دلوقتي|بعدين/.test(t)){ bSay('تحت أمرك. لو عايز ترشيح تاني أو تشوف السلة، أنا هنا.'); bSetChips([{label:'وريني عطور تانية',send:'وريني المتاح'},{label:'السلة'}]); BOT.step='idle'; return; }
+    if(/لسه|بفرج|مش دلوقتي|بعدين|^لا$|^لأ$/.test(t)){ bSay('تمام، لو احتجت حاجة أنا هنا.'); bSetChips([{label:'وريني عطور تانية',send:'وريني المتاح'},{label:'السلة'}]); BOT.step='idle'; return; }
     if(/كمل|ايوه|ايوة|تمام|موافق|يلا|اكد|ماشي|اوك/.test(t) && Cart.count()>0){ bStartOrder(); return; }
   }
-  if(BOT.step==='choose' && /غيرهم|غير|كمان|تاني|وريني/.test(t)){ bMore(); return; }
+  if(BOT.step==='choose'){
+    if(/غالي|غاليه|مش عاجبني|مش حلوه|اللي بعده|بعده|حاجه تانيه|حاجه تانية/.test(t)){ bCheaper(); return; }
+    if(/^(ايوه|ايوة|تمام|ماشي|اوك)$/.test(t)){ bSay('دوس «اختار» على اللي عجبك.'); return; }
+    if(/غيرهم|غير|كمان|تاني|وريني/.test(t)){ bMore(); return; }
+  }
   if(/^(وريني المتاح|المتاح كله|كل العطور)$/.test(t) || /وريني المتاح/.test(t)){
     const all = (PRODUCTS||[]).slice().sort(function(a,b){ return minP(a)-minP(b); });
-    bSay('عندنا '+ar(all.length)+' عطر. دي أول اختيارات:');
+    bSay('عندنا '+ar(all.length)+' عطر. شوف دول:');
     BOT.results = all; BOT.shown = Math.min(3, all.length);
     bPush('bot', all.slice(0,3).map(bCard).join(''));
     bSetChips([{label:'وريني كمان'},{label:'رجالي'},{label:'حريمي'}]);
@@ -2130,7 +2151,7 @@ function bHandle(text){
 
   /* كلام برّه المتجر */
   if(bAny(toks, BOT_OFF)){
-    bSay('أنا مساعد المتجر هنا للعطور بس 🙂 لو محتاج حاجة تانية، كلّمنا على واتساب.');
+    bSay('أنا هنا للعطور بس 🙏 لو محتاج حاجة تانية كلّمنا على واتساب.');
     bSetChips([{label:'واتساب'},{label:'عايز عطر'}]);
     return;
   }
@@ -2149,13 +2170,13 @@ function bHandle(text){
 
   /* عايز عطر بس مش محدد */
   if(/عطر|عطور|رشح|اقترح|اقتراحی|اقتراح/.test(t)){
-    bSay('تحب العطر يكون رجالي ولا حريمي؟ ولا عندك مناسبة معينة؟');
+    bSay('تحبه رجالي ولا حريمي؟ ولا في مناسبة معينة؟');
     bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'للجنسين'},{label:'حاجة للشغل'},{label:'سهرة'}]);
     return;
   }
 
   /* مش فاهم */
-  bSay('مش متأكد إني فهمت قصدك. تحب أساعدك في إيه؟');
+  bSay('مش فهمت قصدك 😅 تحب أساعدك في إيه؟');
   bSetChips([{label:'عطر رجالي'},{label:'عطر حريمي'},{label:'حاجة للشغل'},{label:'أرخص حاجة'}]);
 }
 
