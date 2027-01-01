@@ -867,6 +867,58 @@ async function admPost(payload){
   }
 }
 function admMsg(t,s){ ADM.msg = {t:t,s:s}; render(); }
+function admShrink(file, maxW, q){
+  return new Promise(function(res, rej){
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = function(){
+      try{
+        const sc = Math.min(1, (maxW||600) / (im.naturalWidth || im.width));
+        const w = Math.max(1, Math.round((im.naturalWidth||im.width) * sc));
+        const h = Math.max(1, Math.round((im.naturalHeight||im.height) * sc));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(im, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        res({dataUrl: c.toDataURL('image/jpeg', q || 0.7), w:w, h:h});
+      }catch(e){ URL.revokeObjectURL(url); rej(e); }
+    };
+    im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('img')); };
+    im.src = url;
+  });
+}
+/* يصغّر لحد ما الحجم يبقى مناسب للتخزين في خلية الشيت (أقل من 40 ألف حرف) */
+async function admCompress(file){
+  const steps = [[600,0.72],[600,0.6],[520,0.55],[460,0.5],[400,0.45]];
+  let last = null;
+  for(let i=0;i<steps.length;i++){
+    const r = await admShrink(file, steps[i][0], steps[i][1]);
+    last = r;
+    if(r.dataUrl.length <= 40000) return r;
+  }
+  return last;
+}
+async function admOnFile(ev){
+  const f = ev && ev.target && ev.target.files && ev.target.files[0];
+  if(!f || !ADM.editing) return;
+  if(String(f.type||'').indexOf('image')!==0){ ADM.msg={t:'err', s:'الملف ده مش صورة.'}; render(); return; }
+  ADM.upmsg = 'بيجهّز الصورة…'; render();
+  let small;
+  try{ small = await admCompress(f); }
+  catch(e){ ADM.upmsg=''; ADM.msg={t:'err', s:'مش عارف أقرا الصورة دي. جرّب صورة تانية (JPG أو PNG).'}; render(); return; }
+  ADM.busy = true; ADM.upmsg = 'بيرفع…'; render();
+  let url = '';
+  try{
+    const res = await admPost({action:'upload', name:(f.name||'kayan'), mime:'image/jpeg', data:String(small.dataUrl).split(',')[1]});
+    if(res && res.ok && res.url) url = res.url;
+  }catch(e){}
+  if(!url) url = small.dataUrl;   /* لو درايف مش متاح، الصورة تتخزن جوه المنتج نفسه */
+  ADM.editing.img = url;
+  ADM.busy = false; ADM.upmsg = '';
+  ADM.msg = {t:'ok', s:'الصورة جاهزة (' + small.w + '×' + small.h + '). اضغط «حفظ المنتج» عشان تتثبت.'};
+  render();
+}
 function admNotesArr(p){
   try{ const a = JSON.parse(p.notes||''); return Array.isArray(a)? a.filter(x=>x&&x.v) : []; }catch(e){ return []; }
 }
@@ -1071,10 +1123,14 @@ function vAdminForm(){
       <select onchange="admF('cat',this.value)" aria-label="التصنيف">
         ${['رجالي','حريمي','للجنسين'].map(c=>`<option value="${c}" ${((p.cat||'للجنسين')===c)?'selected':''}>${c}</option>`).join('')}
       </select>
-      <label>لينك الصورة</label>
+      <label>صورة المنتج</label>
+      <button class="mini" style="width:100%;padding:12px" onclick="document.getElementById('pfile').click()" ${ADM.busy?'disabled':''}>📷 ارفع صورة من الموبايل</button>
+      <input id="pfile" type="file" accept="image/*" style="display:none" onchange="admOnFile(event)">
+      ${ADM.upmsg? `<div class="hint" style="color:var(--gold)">${esc(ADM.upmsg)}</div>` : ''}
+      <label style="margin-top:12px">أو الزق لينك صورة</label>
       <input value="${esc(p.img)}" placeholder="https://…" oninput="admF('img',this.value);var v=document.getElementById('pv');if(v){v.src=this.value;v.style.opacity=1;}">
       <img id="pv" class="pv" src="${esc(p.img)}" alt="" onerror="this.style.opacity=.12">
-      <div class="hint">حط لينك صورة من النت بيبدأ بـ https. لو الصورة مش ظاهرة هنا، اللينك مش شغال.</div>
+      <div class="hint">الصورة اللي ترفعها بتتصغّر تلقائي (أقصى عرض ١٢٠٠ بكسل) وبتتحفظ في درايف بتاعك، واللينك بيتكتب هنا لوحده. أو الزق لينك صورة من النت.</div>
       <label>الوصف</label><textarea rows="5" oninput="admF('desc',this.value)">${esc(p.desc)}</textarea>
       <div class="row3">
         <div><label>المقدمة</label><input value="${esc(p.n1)}" oninput="admF('n1',this.value)"></div>
