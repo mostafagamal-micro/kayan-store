@@ -1798,8 +1798,17 @@ function bBuild(){
   document.getElementById('botMsgs').addEventListener('click', bMsgClick);
   document.getElementById('botChips').addEventListener('click', bChipClick);
 }
+function bTtsWarm(){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(' ');
+    u.lang = 'ar-EG'; u.volume = 0; u.rate = 1;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
 function bOpen(){
   bBuild();
+  if(!BOT.open) bTtsWarm();
   BOT.open = true;
   bPanelEl().classList.add('on');
   const f = document.getElementById('botFab'); if(f) f.style.display='none';
@@ -1935,15 +1944,15 @@ function bSpeak(text){
       setTimeout(function(){
         if(started || BOT_TTS.ok) return;
         if(ss.speaking || ss.pending) return;
-        console.warn('[kayan bot] مفيش onstart خلال ١.٦ ثانية — النطق مش بيبدأ');
+        console.warn('[kayan bot] مفيش onstart خلال ٣ ثواني — النطق مش بيبدأ');
         bTtsWarn();
-      }, 1600);
+      }, 3000);
     }catch(e){
       console.warn('[kayan bot] speak failed:', e && e.message);
       bTtsWarn();
     }
   };
-  setTimeout(fire, 80);
+  setTimeout(fire, (function(){ try{ return (ss.speaking||ss.pending) ? 120 : 0; }catch(e){ return 0; } })());
 }
 function bStopSpeak(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
 function bToggleVoice(){
@@ -2278,7 +2287,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270102f';
+  var BUILD = '20270102g';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
