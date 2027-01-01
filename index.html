@@ -353,14 +353,56 @@ function paint(){ const c=Cart.count(), el=$('#cnt'); if(!el) return; el.textCon
 /* promo */
 function getPromo(){ return localStorage.getItem('kayan2_promo') === PROMO.code ? PROMO : null; }
 function setPromo(v){ if(String(v||'').trim().toUpperCase() === PROMO.code){ localStorage.setItem('kayan2_promo', PROMO.code); return true; } return false; }
-function totals(){
+const CITIES = {
+'الإسكندرية':['سموحة','سيدي جابر','المنتزه','العجمي','المندرة','أبو قير','محرم بك','كرموز','برج العرب','العامرية'],
+'القاهرة':['مصر الجديدة','مدينة نصر','المعادي','وسط البلد','الزمالك','شبرا','حلوان','المقطم','التجمع الخامس','العبور','الشروق','حدائق القبة'],
+'الجيزة':['الدقي','المهندسين','الهرم','فيصل','العجوزة','٦ أكتوبر','الشيخ زايد','البدرشين','العياط','الصف','أبو النمرس'],
+'القليوبية':['بنها','شبرا الخيمة','القناطر الخيرية','قليوب','طوخ','الخانكة','كفر شكر','شبين القناطر'],
+'الشرقية':['الزقازيق','بلبيس','منيا القمح','فاقوس','أبو حماد','ههيا','ديرب نجم','كفر صقر','أبو كبير','الحسينية'],
+'الدقهلية':['المنصورة','طلخا','ميت غمر','دكرنس','بلقاس','شربين','منية النصر','أجا','السنبلاوين','تمي الأمديد'],
+'الغربية':['طنطا','المحلة الكبرى','كفر الزيات','زفتى','السنطة','بسيون','قطور','سمنود'],
+'المنوفية':['شبين الكوم','منوف','أشمون','السادات','تلا','قويسنا','بركة السبع','الشهداء'],
+'البحيرة':['دمنهور','كفر الدوار','إيتاي البارود','رشيد','إدكو','أبو المطامير','كوم حمادة','الدلنجات','المحمودية'],
+'كفر الشيخ':['كفر الشيخ','دسوق','فوه','مطوبس','بيلا','الرياض','سيدي سالم','الحامول'],
+'دمياط':['دمياط','رأس البر','فارسكور','كفر سعد','الزرقا','كفر البطيخ','ميت أبو غالب'],
+'بورسعيد':['بورسعيد','بورفؤاد','المناخ','الشرق','الزهور'],
+'الإسماعيلية':['الإسماعيلية','فايد','القنطرة شرق','القنطرة غرب','أبو صوير','التل الكبير'],
+'السويس':['السويس','الأربعين','عتاقة','فيصل','الجناين'],
+'شمال سيناء':['العريش','بئر العبد','الشيخ زويد','رفح','نخل','الحسنة'],
+'جنوب سيناء':['شرم الشيخ','دهب','نويبع','طابا','سانت كاترين','أبو رديس','أبو زنيمة','رأس سدر'],
+'الفيوم':['الفيوم','سنورس','إطسا','طامية','أبشواي','يوسف الصديق'],
+'بني سويف':['بني سويف','الواسطى','ناصر','إهناسيا','ببا','سمسطا','الفشن'],
+'المنيا':['المنيا','ملوي','سمالوط','مطاي','بني مزار','أبو قرقاص','دير مواس','العدوة','مغاغة'],
+'أسيوط':['أسيوط','أبنوب','أبو تيج','ديروط','منفلوط','القوصية','ساحل سليم','البداري','صدفا'],
+'سوهاج':['سوهاج','طهطا','جرجا','أخميم','المنشاة','البلينا','المراغة','جهينة','ساقلته'],
+'قنا':['قنا','نجع حمادي','قفط','دشنا','أبو تشت','فرشوط','الوقف'],
+'الأقصر':['الأقصر','إسنا','أرمنت','الطود','البياضية','القرنة','طيبة'],
+'أسوان':['أسوان','كوم أمبو','إدفو','دراو','نصر النوبة','أبو سمبل'],
+'البحر الأحمر':['الغردقة','سفاجا','القصير','مرسى علم','رأس غارب','شلاتين','حلايب'],
+'الوادي الجديد':['الخارجة','الداخلة','الفرافرة','باريس','بلاط'],
+'مطروح':['مرسى مطروح','الحمام','العلمين','الضبعة','سيوة','السلوم','النجيلة','سيدي براني']
+};
+const SHIP = {
+  65: ['القاهرة','الجيزة','الإسكندرية'],
+  75: ['القليوبية','الشرقية','الدقهلية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس'],
+  85: ['الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان'],
+  100: ['البحر الأحمر','مطروح','شمال سيناء','جنوب سيناء'],
+  0: ['بني سويف']
+};
+function shipFee(gov){
+  for (const k in SHIP) { if (SHIP[k].indexOf(gov) !== -1) return Number(k); }
+  return null;
+}
+function totals(gov){
   const sub = Cart.sub(), qty = Cart.count();
   const bundleOn = qty >= BUNDLE_QTY;
   const bundle = bundleOn ? Math.round(sub * BUNDLE_PCT / 100) : 0;
   const promo = getPromo();
   const promoOff = promo ? Math.round((sub - bundle) * promo.pct / 100) : 0;
-  const ship = sub >= FREE_OVER ? 0 : null;
-  return { sub, qty, bundleOn, bundle, promoOff, total: sub - bundle - promoOff, ship };
+  const goods = sub - bundle - promoOff;
+  const free = goods >= FREE_OVER;
+  const fee = free ? 0 : (gov ? shipFee(gov) : null);
+  return { sub, qty, bundleOn, bundle, promoOff, goods, free, fee, total: goods + (fee || 0) };
 }
 
 /* ---------- header state ---------- */
@@ -493,7 +535,7 @@ function vProduct(slug){
 
         <div class="notes" style="font-size:12px;color:var(--muted);line-height:2.1">
           <b style="color:var(--ink)">الدفع عند الاستلام.</b> تستلم وتدفع للمندوب.<br>
-          <b style="color:var(--ink)">الشحن:</b> مجاني للطلبات فوق ${FREE_OVER} ج.م، وأقل من كده حسب المحافظة.<br>
+          <b style="color:var(--ink)">الشحن:</b> من ٦٥ ج.م حسب المحافظة، ومجاني للطلبات فوق ${FREE_OVER} ج.م.<br>
           <b style="color:var(--ink)">الاستبدال:</b> خلال ٣ أيام لو العبوة مقفولة.
         </div>
       </div>
@@ -561,7 +603,7 @@ function vCart(){
       <div class="r"><span>المجموع</span><span>${money(t.sub)}</span></div>
       ${t.bundleOn?`<div class="r" style="color:#1f7a45"><span>اشتري ${ar(BUNDLE_QTY)} ووفّر ${ar(BUNDLE_PCT)}٪</span><span>خصم ${money(t.bundle)}</span></div>`:''}
       ${promo?`<div class="r" style="color:#1f7a45"><span>كود ${promo.code} — خصم ${ar(promo.pct)}٪</span><span>خصم ${money(t.promoOff)}</span></div>`:''}
-      <div class="r"><span>الشحن</span><span>${t.sub>=FREE_OVER?'مجاني':'حسب المحافظة'}</span></div>
+      <div class="r"><span>الشحن</span><span>${t.free?'مجاني':'من 65 ج.م حسب المحافظة'}</span></div>
       <div class="r tot"><span>الإجمالي</span><span>${money(t.total)}</span></div>
       <div class="promo">
         <input id="pcode" placeholder="كود خصم" value="${promo?promo.code:''}">
@@ -597,9 +639,12 @@ function vCheckout(){
         <div class="field" id="f-name"><label>الاسم بالكامل</label><input id="name" autocomplete="name" placeholder="مصطفى جمال"><div class="err">اكتب الاسم بالكامل</div></div>
         <div class="field" id="f-phone"><label>الموبايل</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="01xxxxxxxxx"><div class="err">رقم موبايل مصري صحيح (١١ رقم)</div></div>
         <div class="two">
-          <div class="field" id="f-gov"><label>المحافظة</label><select id="gov"><option value="">اختار</option>${opts}</select><div class="err">اختار المحافظة</div></div>
-          <div class="field" id="f-city"><label>المدينة / المنطقة</label><input id="city" placeholder="سموحة"><div class="err">اكتب المدينة أو المنطقة</div></div>
+          <div class="field" id="f-gov"><label>المحافظة</label><select id="gov" onchange="updShip()"><option value="">اختار</option>${opts}</select><div class="err">اختار المحافظة</div></div>
+          <div class="field" id="f-city"><label>المدينة / المنطقة</label>
+            <select id="city" onchange="cityOther()"><option value="">اختار المحافظة الأول</option></select>
+            <div class="err">اختار المدينة أو المنطقة</div></div>
         </div>
+        <div class="field hide" id="f-cityother"><label>اكتب مدينتك</label><input id="cityOther" placeholder="اسم المدينة أو المنطقة"><div class="err">اكتب اسم المدينة</div></div>
         <div class="field" id="f-addr"><label>العنوان بالتفصيل</label><textarea id="addr" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></textarea><div class="err">اكتب العنوان بالتفصيل</div></div>
         <div class="field"><label>ملاحظات (اختياري)</label><input id="notes" placeholder="وقت مناسب للتوصيل…"></div>
         <button class="btn" type="submit" id="coBtn">تأكيد الأوردر</button>
@@ -610,21 +655,50 @@ function vCheckout(){
         ${items}
         ${t.bundleOn?`<div class="li" style="color:#1f7a45"><span>اشتري ${ar(BUNDLE_QTY)} ووفّر ${ar(BUNDLE_PCT)}٪</span><span>خصم ${money(t.bundle)}</span></div>`:''}
         ${promo?`<div class="li" style="color:#1f7a45"><span>كود ${promo.code} — خصم ${ar(promo.pct)}٪</span><span>خصم ${money(t.promoOff)}</span></div>`:''}
-        <div class="li"><span>الشحن</span><span>${t.sub>=FREE_OVER?'مجاني':'حسب المحافظة'}</span></div>
-        <div class="tot"><span>الإجمالي</span><span>${money(t.total)}</span></div>
+        <div class="li"><span>الشحن</span><span id="shipCell">اختار المحافظة</span></div>
+        <div class="tot"><span>الإجمالي</span><span id="grandCell">${money(t.goods)} + الشحن</span></div>
       </div>
     </form>
   </div>`;
 }
+function cityOther(){
+  const v = $('#city') ? $('#city').value : '';
+  const box = $('#f-cityother');
+  if(!box) return;
+  box.classList.toggle('hide', v !== 'أخرى');
+  if(v === 'أخرى'){ const i = $('#cityOther'); if(i) i.focus(); }
+}
+function fillCities(gov){
+  const sel = $('#city'); if(!sel) return;
+  const list = CITIES[gov] || [];
+  sel.innerHTML = '<option value="">' + (gov ? 'اختار المدينة' : 'اختار المحافظة الأول') + '</option>'
+    + list.map(c => '<option value="' + c + '">' + c + '</option>').join('')
+    + (gov ? '<option value="أخرى">أخرى (اكتبها)</option>' : '');
+  const box = $('#f-cityother'); if(box) box.classList.add('hide');
+}
+function updShip(){
+  const gov = $('#gov') ? $('#gov').value : '';
+  fillCities(gov);
+  const t = totals(gov);
+  const fee = t.free ? 0 : (gov ? shipFee(gov) : null);
+  const s = $('#shipCell'), g = $('#grandCell');
+  if(!s || !g) return;
+  if(fee === null){ s.textContent = 'اختار المحافظة'; g.textContent = money(t.goods) + ' + الشحن'; }
+  else { s.textContent = fee === 0 ? 'مجاني' : money(fee); g.textContent = money(t.goods + fee); }
+}
 function validate(){
+  const citySel = $('#city').value;
+  const cityVal = citySel === 'أخرى' ? ($('#cityOther') ? $('#cityOther').value.trim() : '') : citySel;
   const f = { name:$('#name').value.trim(), phone:$('#phone').value.replace(/[^0-9]/g,''),
-    gov:$('#gov').value, city:$('#city').value.trim(), addr:$('#addr').value.trim() };
+    gov:$('#gov').value, city:cityVal, addr:$('#addr').value.trim() };
   let ok = true;
   const set=(id,bad)=>{ $('#'+id).classList.toggle('bad',bad); if(bad) ok=false; };
   set('f-name', f.name.length<3);
   set('f-phone', !/^01[0125][0-9]{8}$/.test(f.phone));
   set('f-gov', !f.gov);
   set('f-city', f.city.length<2);
+  const co = $('#f-cityother');
+  if(co){ const other = $('#city').value === 'أخرى'; co.classList.toggle('hide', !other); co.classList.toggle('bad', other && f.city.length<2); if(other && f.city.length<2) ok=false; }
   set('f-addr', f.addr.length<8);
   return ok?f:null;
 }
@@ -640,8 +714,8 @@ function waText(o){
   t+='\nالمجموع: '+o.subtotal+' ج.م';
   if(o.bundle) t+='\nخصم اشتري ٢: -'+o.bundle+' ج.م';
   if(o.promo) t+='\nكود '+o.promoCode+': -'+o.promoOff+' ج.م';
+  t+='\nالشحن: '+(o.shippingFee?o.shippingFee+' ج.م':'مجاني');
   t+='\nالإجمالي: '+o.total+' ج.م';
-  t+='\nالشحن: '+(o.subtotal>=FREE_OVER?'مجاني':'حسب المحافظة');
   if(o.notes) t+='\nملاحظات: '+o.notes;
   return t;
 }
@@ -651,12 +725,13 @@ async function submitOrder(e){
   e.preventDefault();
   const f = validate();
   if(!f){ const b=$('.field.bad input,.field.bad select,.field.bad textarea'); if(b) b.focus(); return; }
-  const L = Cart.lines(), t = totals(), promo = getPromo();
+  const L = Cart.lines(), promo = getPromo(), t = totals(f.gov);
+  const fee = t.free ? 0 : (shipFee(f.gov) || 0);
   const o = { id:orderId(), date:new Date().toISOString(), name:f.name, phone:f.phone, gov:f.gov, city:f.city,
     address:f.addr, notes:$('#notes').value.trim(),
     items:L.map(l=>({name:l.ar+' ('+l.en+')', ml:l.ml, qty:l.qty, price:l.price, total:l.total})),
     subtotal:t.sub, bundle:t.bundle, promo:!!promo, promoCode:promo?promo.code:'', promoOff:t.promoOff,
-    total:t.total, shipping: t.sub>=FREE_OVER?'free':'by_governorate', source:'web' };
+    shippingFee:fee, total:t.goods+fee, shipping: t.free?'free':'by_governorate', source:'web' };
   const btn=$('#coBtn'); btn.disabled=true; btn.textContent='جاري التأكيد…';
   try{ localStorage.setItem('kayan2_last', JSON.stringify(o)); }catch(err){}
   try{ window.open(waLink(o),'_blank'); }catch(err){}
@@ -722,7 +797,14 @@ function vPolicy(w){
   if(w==='shipping') return `<div class="wrap policy"><span class="lbl">الشحن</span><h1>سياسة الشحن</h1>${upd}
     <h2>بنشحن فين</h2><p>لكل محافظات مصر، للمنزل أو للعمل.</p>
     <h2>المدة</h2><p>القاهرة والجيزة والإسكندرية: ١–٣ أيام عمل.<br>باقي المحافظات: ٢–٥ أيام عمل.</p>
-    <h2>المصاريف</h2><p>الشحن مجاني للطلبات فوق ${FREE_OVER} جنيه. أقل من كده، المصاريف تتحدد حسب المحافظة وبنبلغك بيها على واتساب قبل الشحن.</p>
+    <h2>المصاريف</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 6px">
+      <tr><th style="text-align:right;padding:8px 0;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.16em;color:var(--muted)">المحافظة</th>
+          <th style="text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.16em;color:var(--muted)">الشحن</th></tr>
+      ${Object.keys(SHIP).sort((a,b)=>a-b).map(k=>`<tr><td style="padding:9px 0;border-bottom:1px solid var(--line)">${SHIP[k].join('، ')}</td><td style="padding:9px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap">${Number(k)===0?'مجاني':money(Number(k))}</td></tr>`).join('')}
+      <tr><td style="padding:9px 0">أي أوردر إجماليه ${FREE_OVER} ج.م أو أكتر</td><td style="padding:9px 0;text-align:left">مجاني</td></tr>
+    </table>
+    <p style="font-size:12px;color:var(--muted)">مصاريف الشحن بتظهر في ملخص الأوردر قبل التأكيد.</p>
     <h2>الدفع</h2><p>عند الاستلام كاش للمندوب، من غير أي مقدم.</p>
     <h2>المتابعة</h2><p>تقدر تتابع أوردرك من صفحة <a href="#/track" style="border-bottom:1px solid var(--gold)">تتبّع أوردر</a> برقم موبايلك.</p></div>`;
   if(w==='returns') return `<div class="wrap policy"><span class="lbl">الاستبدال</span><h1>الاستبدال والاسترجاع</h1>${upd}
