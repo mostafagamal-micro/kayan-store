@@ -2114,6 +2114,15 @@ function bHandle(text){
     return;
   }
 
+  if(/^واتساب$/.test(t)){ try{ window.open('https://wa.me/'+WA,'_blank'); }catch(e){} bSay('فتحتلك واتساب.', {speak:false}); return; }
+
+  /* كلام برّه المتجر */
+  if(bAny(toks, BOT_OFF)){
+    bSay('أنا مساعد المتجر هنا للعطور بس 🙂 لو محتاج حاجة تانية، كلّمنا على واتساب.');
+    bSetChips([{label:'واتساب'},{label:'عايز عطر'}]);
+    return;
+  }
+
   /* فهم الطلب وترشيح */
   const q = bUnderstand(raw);
   if(q.cat || q.budget || q.occ || q.fam.length || q.brand || q.cheap || q.nameHit){
@@ -2123,15 +2132,6 @@ function bHandle(text){
     if(q.cheap) list = list.slice().sort(function(a,b){ return minP(a)-minP(b); });
     if(q.budget && !r.budgetMiss && !list.length) r.budgetMiss = true;
     bShowResults(list, r.budgetMiss, q);
-    return;
-  }
-
-  if(/^واتساب$/.test(t)){ try{ window.open('https://wa.me/'+WA,'_blank'); }catch(e){} bSay('فتحتلك واتساب.', {speak:false}); return; }
-
-  /* كلام برّه المتجر */
-  if(bAny(toks, BOT_OFF)){
-    bSay('أنا مساعد المتجر هنا للعطور بس 🙂 لو محتاج حاجة تانية، كلّمنا على واتساب.');
-    bSetChips([{label:'واتساب'},{label:'عايز عطر'}]);
     return;
   }
 
