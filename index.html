@@ -326,6 +326,50 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
 </style>
 </head>
+
+/* ---------- chat bot ---------- */
+.bot-fab{position:fixed;inset-inline-end:16px;bottom:86px;z-index:90;width:52px;height:52px;border-radius:50%;
+  background:var(--ink);color:var(--gold2);display:grid;place-items:center;box-shadow:0 8px 24px rgba(18,16,14,.3);
+  border:1px solid rgba(216,180,114,.55);transition:transform .25s var(--ease)}
+.bot-fab:active{transform:scale(.94)}
+.bot-fab .ping{position:absolute;top:3px;inset-inline-start:3px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:1px solid var(--ivory)}
+.bot-panel{position:fixed;inset-inline:0;bottom:0;z-index:95;background:var(--ivory);border-top:1px solid var(--line);
+  box-shadow:0 -14px 44px rgba(18,16,14,.2);display:flex;flex-direction:column;height:min(84vh,680px);
+  transform:translateY(103%);transition:transform .38s var(--ease)}
+.bot-panel.on{transform:none}
+@media(min-width:760px){.bot-panel{inset-inline-start:auto;inset-inline-end:16px;bottom:16px;width:396px;height:min(78vh,640px);border:1px solid var(--line);border-radius:4px}}
+.bot-hd{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);background:var(--ivory2)}
+.bot-hd .who{display:flex;flex-direction:column;line-height:1.2}
+.bot-hd b{font-family:var(--serif);font-size:16px;font-weight:700}
+.bot-hd .st{font-size:8.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.bot-hd .btns{margin-inline-start:auto;display:flex;gap:6px}
+.bot-hd .btns button{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:13px}
+.bot-msgs{flex:1;overflow-y:auto;padding:14px 14px 4px;display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+.bm{max-width:88%;font-size:13.5px;line-height:1.85;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-break:break-word}
+.bm.bot{background:#fff;border:1px solid var(--line);border-end-start-radius:4px;align-self:flex-start}
+.bm.user{background:var(--ink);color:var(--ivory);border-end-end-radius:4px;align-self:flex-end}
+.bm.sys{align-self:center;font-size:10px;letter-spacing:.14em;color:var(--muted);padding:2px}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 10px}
+.bchips button{font-size:11.5px;padding:7px 12px;border:1px solid var(--gold);color:#6b4f1d;background:#fff;border-radius:999px}
+.bchips button:active{background:var(--gold);color:#fff}
+.bchips select{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:12.5px;background:#fff}
+.bchips .go{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.bcard{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px}
+.bcard img{width:52px;height:64px;object-fit:cover;border-radius:6px;background:var(--ivory2);flex:none}
+.bcard .bi{flex:1;min-width:0}
+.bcard b{display:block;font-family:var(--serif);font-size:14.5px;line-height:1.3}
+.bcard i{font-style:normal;font-size:9px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.bcard span{display:block;font-size:11.5px;color:#4a443d;margin-top:2px}
+.bcard button{font-size:11px;padding:8px 11px;background:var(--ink);color:var(--ivory);border-radius:8px;white-space:nowrap;flex:none}
+.bsz{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bsz button{font-size:11px;padding:7px 10px;border:1px solid var(--line);background:#fff;border-radius:8px}
+.bot-in{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--ivory2)}
+.bot-in input{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:999px;font-family:inherit;font-size:13px;background:#fff}
+.bot-in input:focus{outline:none;border-color:var(--gold)}
+.bot-in button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--ivory);flex:none}
+.bot-in button.mic{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.bot-in button.mic.on{background:#b3261e;color:#fff;border-color:#b3261e;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}50%{box-shadow:0 0 0 8px rgba(179,38,30,0)}}
 <body>
 <header class="site" id="hdr">
   <div class="wrap hd">
@@ -1567,6 +1611,514 @@ function render(){
 window.addEventListener('hashchange', render);
 window.addEventListener('DOMContentLoaded', ()=>{ const y=$('#yr'); if(y) y.textContent=new Date().getFullYear(); render(); loadRemote(); });
 if(document.readyState!=='loading'){ const y=$('#yr'); if(y) y.textContent=new Date().getFullYear(); render(); loadRemote(); }
+
+/* ================= مساعد كيان — شات بوت (كتابة وصوت) ================= */
+const BOT = {
+  open:false, started:false, listening:false, rec:null,
+  voice: (localStorage.getItem('kayan_bot_voice') !== '0'),
+  msgs:[], chips:[], step:'idle',
+  q:{cat:'',budget:0,occ:'',fam:[],brand:'',raw:''},
+  results:[], shown:0, pick:null, size:null, order:null
+};
+
+/* ---------- نصوص مساعدة ---------- */
+function bNorm(s){
+  return String(s==null?'':s)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[^\u0621-\u064Aa-zA-Z0-9\s]/g,' ')
+    .replace(/\s+/g,' ').trim().toLowerCase();
+}
+const bToks = s => bNorm(s).split(' ').filter(Boolean);
+function bAny(toks, words){ for(var i=0;i<words.length;i++){ if(toks.indexOf(words[i])>=0) return words[i]; } return ''; }
+function bStrip(html){ return String(html||'').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); }
+
+/* ---------- مفردات الفهم ---------- */
+const BOT_CAT = {
+  'رجالي':['رجالي','رجالى','رجال','راجل','للرجال','مذكر','شبابي','رجاله','ذكوري','ولادي'],
+  'حريمي':['حريمي','حريمى','نسائي','نساء','ستات','بناتي','للبنات','بنت','مرا','للنساء','انثوي','ست'],
+  'للجنسين':['للجنسين','يونيسكس','مشترك','الاتنين','الاثنين','للجنسين']
+};
+const BOT_OCC = {
+  'شغل':['شغل','مكتب','عمل','يومي','صباح','نهار','خفيف','خفيفه','عملي','للشغل'],
+  'سهرة':['سهره','سهرة','ليل','مناسبات','فرح','عرس','خروج','مساء','قوي','فواح','فخم','فخمه','سهرات'],
+  'شتاء':['شتا','شتاء','برد','دافي','دافئ','دافيه','شتوي'],
+  'صيف':['صيف','حر','منعش','منعشه','فريش','صيفي','منعشه']
+};
+const BOT_FAM = {
+  'عود':['عود','عودي','عوديه'],
+  'مسك':['مسك','مسكي','مسكيه'],
+  'فانيليا':['فانيليا','فانيلا'],
+  'حمضيات':['حمضيات','حمضي','حمضيه','ليمون','برتقال','برغموت','سيتروس'],
+  'فواكه':['فواكه','فاكهي','فاكهيه','تفاح','خوخ','اناناس','فراوله'],
+  'ورد':['ورد','وردي','جوري'],
+  'ياسمين':['ياسمين','فل'],
+  'بخور':['بخور','بخوريه','لبان'],
+  'تبغ':['تبغ','توتون','دخان'],
+  'قهوه':['قهوه','بن'],
+  'خشبي':['خشبي','خشب','صندل','ارز','خشبيه'],
+  'شرقي':['شرقي','شرقيه','عنبر','عنبری','عنبری','امبري','شرقية'],
+  'حلو':['حلو','حلوه','سكري','جورماند','حلويات'],
+  'زعفران':['زعفران'],
+  'جلد':['جلد','جلدي'],
+  'لافندر':['لافندر','خزامي']
+};
+const BOT_YES = ['ايوة','ايوه','ايوو','نعم','تمام','ماشي','اوك','اوكي','يلا','كمل','كمّل','موافق','اه','اكيد','طبعا','اكيده'];
+const BOT_NO  = ['لا','لاء','مش','مش دلوقتي','بعدين','خلاص','مش عايز','مش عايزه','لأ'];
+
+function bProductText(p){
+  return bNorm([p.ar,p.en,p.brand,p.cat,(p.notes||[]).map(function(n){return n.v;}).join(' '),
+    (p.chips||[]).join(' '),(p.desc||[]).join(' '),p.occasion||'',p.longevity||''].join(' '));
+}
+function bUnderstand(text){
+  const toks = bToks(text), t = toks.join(' ');
+  const q = {cat:'',budget:0,occ:'',fam:[],brand:'',raw:text,toks:toks};
+  for(const c in BOT_CAT){ if(bAny(toks, BOT_CAT[c])) { q.cat = c; break; } }
+  for(const o in BOT_OCC){ if(bAny(toks, BOT_OCC[o])) { q.occ = o; break; } }
+  for(const f in BOT_FAM){ if(bAny(toks, BOT_FAM[f])) q.fam.push(f); }
+  const nums = (t.match(/\d{2,5}/g)||[]).map(Number).filter(function(n){ return n>=100; });
+  if(nums.length) q.budget = Math.max.apply(null, nums);
+  if(/ميزاني|معايا|حدود|تحت|اقل من|ارخص|رخيص|بحد اقصي|مبلغ/.test(t) && !q.budget && nums.length===0){
+    const n2 = (t.match(/\d+/g)||[]).map(Number).filter(function(n){return n>=50;});
+    if(n2.length) q.budget = Math.max.apply(null, n2);
+  }
+  if(/ارخص|رخيص|اقل سعر|ارخص حاجه/.test(t)) q.cheap = true;
+  // براند
+  const latin = (String(text).toLowerCase().match(/[a-z]{3,}/g)||[]);
+  PRODUCTS.forEach(function(p){
+    const b = bNorm(p.brand||'').split(' ')[0];
+    if(!b) return;
+    if(toks.indexOf(b)>=0 || latin.indexOf(b)>=0) q.brand = p.brand;
+    if(!q.brand && (toks.indexOf(bNorm(p.ar))>=0)) q.brand = p.brand;
+  });
+  return q;
+}
+
+/* ---------- الترشيح ---------- */
+function bRank(q){
+  let list = (PRODUCTS||[]).filter(function(p){ return p && p.sizes && p.sizes.length; });
+  if(!list.length) return {list:[],budgetMiss:false};
+  if(q.cat && q.cat!=='للجنسين') list = list.filter(function(p){ return catOf(p)===q.cat; });
+  else if(q.cat==='للجنسين') list = list.filter(function(p){ return catOf(p)==='للجنسين'; });
+  let budgetMiss = false;
+  if(q.budget){
+    const fits = list.filter(function(p){ return minP(p) <= q.budget; });
+    if(fits.length) list = fits; else budgetMiss = true;
+  }
+  const scored = list.map(function(p){
+    const txt = bProductText(p), toks = txt.split(' ');
+    let s = 0;
+    if(q.brand && bNorm(p.brand||'').indexOf(bNorm(q.brand))>=0) s += 10;
+    q.fam.forEach(function(f){ if(bAny(toks, BOT_FAM[f])) s += 3; });
+    if(q.occ){
+      const occWords = BOT_OCC[q.occ];
+      if(bAny(toks, occWords)) s += 3;
+      if(q.occ==='شغل' && /شغل|مكتب|نهار|يومي/.test(txt)) s += 2;
+      if(q.occ==='سهرة' && /سهر|ليل|مناسب|فخم|قوي/.test(txt)) s += 2;
+    }
+    (q.toks||[]).forEach(function(w){ if(w.length>=3 && toks.indexOf(w)>=0) s += 1; });
+    if(p.pick) s += 1;
+    return {p:p, s:s};
+  });
+  scored.sort(function(a,b){ if(b.s!==a.s) return b.s-a.s; return minP(a.p)-minP(b.p); });
+  return {list:scored.map(function(x){ return x.p; }), budgetMiss:budgetMiss};
+}
+function bCheapest(list){
+  return (list||[]).slice().sort(function(a,b){ return minP(a)-minP(b); })[0];
+}
+
+/* ---------- واجهة الشات ---------- */
+function bPanelEl(){ return document.getElementById('botPanel'); }
+function bBuild(){
+  if(document.getElementById('botPanel')) return;
+  const fab = document.createElement('button');
+  fab.id = 'botFab'; fab.className = 'bot-fab'; fab.type = 'button';
+  fab.setAttribute('aria-label','مساعد كيان');
+  fab.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-2.6-.4L4 21l1.4-4.1A8.2 8.2 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><circle cx="8.5" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor" stroke="none"/></svg><span class="ping"></span>';
+  fab.onclick = bOpen;
+  document.body.appendChild(fab);
+
+  const p = document.createElement('div');
+  p.id = 'botPanel'; p.className = 'bot-panel'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','مساعد كيان');
+  p.innerHTML = '<div class="bot-hd">'+
+      '<div class="who"><b>مساعد كيان</b><span class="st">عطور · توصيات · أوردر</span></div>'+
+      '<div class="btns">'+
+        '<button type="button" id="botVoice" title="الصوت">'+(BOT.voice?'🔊':'🔇')+'</button>'+
+        '<button type="button" id="botClose" title="إغلاق">✕</button>'+
+      '</div></div>'+
+    '<div class="bot-msgs" id="botMsgs"></div>'+
+    '<div class="bchips" id="botChips"></div>'+
+    '<div class="bot-in">'+
+      '<button type="button" class="mic" id="botMic" title="اتكلم">'+
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+
+      '<input id="botInput" type="text" placeholder="اكتب هنا…" autocomplete="off">'+
+      '<button type="button" id="botSend" title="إرسال">'+
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z"/></svg></button>'+
+    '</div>';
+  document.body.appendChild(p);
+
+  document.getElementById('botClose').onclick = bClose;
+  document.getElementById('botSend').onclick = function(){ const el=document.getElementById('botInput'); bUser(el.value); el.value=''; };
+  document.getElementById('botInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); bUser(this.value); this.value=''; } });
+  document.getElementById('botMic').onclick = bMic;
+  document.getElementById('botVoice').onclick = bToggleVoice;
+  document.getElementById('botMsgs').addEventListener('click', bMsgClick);
+  document.getElementById('botChips').addEventListener('click', bChipClick);
+}
+function bOpen(){
+  bBuild();
+  BOT.open = true;
+  bPanelEl().classList.add('on');
+  const f = document.getElementById('botFab'); if(f) f.style.display='none';
+  if(!BOT.started){ BOT.started = true; bGreet(); }
+  setTimeout(function(){ const m=document.getElementById('botMsgs'); if(m) m.scrollTop = m.scrollHeight; }, 60);
+}
+function bClose(){
+  BOT.open = false;
+  bPanelEl().classList.remove('on');
+  const f = document.getElementById('botFab'); if(f) f.style.display='';
+  bStopSpeak();
+}
+function bScroll(){ const m=document.getElementById('botMsgs'); if(m) setTimeout(function(){ m.scrollTop = m.scrollHeight; }, 30); }
+function bPush(who, html){
+  BOT.msgs.push({who:who, html:html});
+  const m = document.getElementById('botMsgs'); if(!m) return;
+  const d = document.createElement('div'); d.className = 'bm ' + who; d.innerHTML = html;
+  m.appendChild(d); bScroll();
+}
+function bSay(text, opts){
+  bPush('bot', esc(text).replace(/\n/g,'<br>'));
+  if(!opts || opts.speak!==false) bSpeak(text);
+}
+function bSetChips(list){
+  BOT.chips = list || [];
+  const box = document.getElementById('botChips'); if(!box) return;
+  box.innerHTML = BOT.chips.map(function(c,i){
+    return '<button type="button" data-i="'+i+'">'+esc(c.label)+'</button>';
+  }).join('');
+  bScroll();
+}
+function bChipClick(e){
+  const b = e.target.closest('button[data-i]'); if(!b) return;
+  const c = BOT.chips[Number(b.dataset.i)]; if(!c) return;
+  bUser(c.send || c.label);
+}
+function bMsgClick(e){
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const act = b.dataset.act;
+  if(act==='pick') bPick(b.dataset.slug);
+  else if(act==='size') bSize(b.dataset.slug, Number(b.dataset.ml));
+  else if(act==='more') bMore();
+  else if(act==='cart') { bClose(); go('#/cart'); }
+}
+function bUser(text){
+  const v = String(text||'').trim(); if(!v) return;
+  bPush('user', esc(v));
+  bSetChips([]);
+  setTimeout(function(){ bHandle(v); }, 220);
+}
+
+/* ---------- صوت ---------- */
+function bSpeak(text){
+  if(!BOT.voice || !('speechSynthesis' in window)) return;
+  try{
+    const t = bStrip(text).replace(/[•✅👋🎁✨]/g,' ').slice(0,300);
+    if(!t) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'ar-EG'; u.rate = 0.98; u.pitch = 1;
+    const vs = window.speechSynthesis.getVoices() || [];
+    const arv = vs.filter(function(x){ return /^ar/i.test(x.lang); })[0];
+    if(arv) u.voice = arv;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function bStopSpeak(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+function bToggleVoice(){
+  BOT.voice = !BOT.voice;
+  try{ localStorage.setItem('kayan_bot_voice', BOT.voice?'1':'0'); }catch(e){}
+  const b = document.getElementById('botVoice'); if(b) b.textContent = BOT.voice?'🔊':'🔇';
+  if(!BOT.voice) bStopSpeak();
+  else bSay('الصوت شغال.', {speak:false});
+}
+function bMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = document.getElementById('botMic');
+  if(!SR){
+    bSay('المتصفح ده مش بيدعم الإدخال بالصوت. اكتب لي وأنا هساعدك عادي.', {speak:false});
+    return;
+  }
+  if(BOT.listening){ try{ BOT.rec.stop(); }catch(e){} return; }
+  try{
+    const r = new SR();
+    BOT.rec = r;
+    r.lang = 'ar-EG'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+    r.onstart = function(){ BOT.listening = true; if(mic) mic.classList.add('on'); bSay('اتفضل اتكلم…', {speak:false}); };
+    r.onresult = function(ev){
+      let txt = '', fin = false;
+      for(let i=ev.resultIndex;i<ev.results.length;i++){
+        txt += ev.results[i][0].transcript;
+        if(ev.results[i].isFinal) fin = true;
+      }
+      const inp = document.getElementById('botInput');
+      if(inp) inp.value = txt;
+      if(fin){ BOT.listening = false; if(mic) mic.classList.remove('on'); if(inp) inp.value=''; bUser(txt); }
+    };
+    r.onerror = function(ev){
+      BOT.listening = false; if(mic) mic.classList.remove('on');
+      const code = ev && ev.error;
+      if(code==='not-allowed' || code==='service-not-allowed') bSay('الميكروفون مش مسموح. اسمح للمتصفح بالميكروفون وجرب تاني، أو اكتب.', {speak:false});
+      else if(code==='no-speech') bSay('مسمعتش حاجة. جرب تاني أو اكتب.', {speak:false});
+      else bSay('حصلت مشكلة في الصوت. اكتب لي وأنا معاك.', {speak:false});
+    };
+    r.onend = function(){ BOT.listening = false; if(mic) mic.classList.remove('on'); };
+    r.start();
+  }catch(e){
+    BOT.listening = false; if(mic) mic.classList.remove('on');
+    bSay('مش قادر أفتح الميكروفون. اكتب لي وأنا هساعدك.', {speak:false});
+  }
+}
+
+/* ---------- منطق المحادثة ---------- */
+function bGreet(){
+  bSay('أهلاً بيك في كيان 👋\nأنا مساعد المتجر. أقدر أرشحلك عطر على مزاجك وأعملك الأوردر على طول.\n\nعايز عطر رجالي ولا حريمي؟ ولا ليه مناسبة معينة؟');
+  bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'للجنسين'},{label:'حاجة للشغل'},{label:'أرخص حاجة عندكم'}]);
+}
+function bReset(){
+  BOT.step='idle'; BOT.pick=null; BOT.size=null; BOT.order=null; BOT.results=[]; BOT.shown=0;
+  BOT.q={cat:'',budget:0,occ:'',fam:[],brand:'',raw:''};
+}
+function bCard(p){
+  const s = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; })[0];
+  const disc = (s.compare && s.compare>s.price) ? ' <s style="color:#a9a29a">'+money(s.compare)+'</s>' : '';
+  return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b><i>'+esc(p.brand)+'</i>'+
+    '<span>'+esc(catOf(p))+' · من '+money(s.price)+' ('+ar(s.ml)+' مل)'+disc+'</span></div>'+
+    '<button type="button" data-act="pick" data-slug="'+esc(p.slug)+'">اختار</button></div>';
+}
+function bShowResults(list, budgetMiss, q){
+  BOT.results = list; BOT.shown = Math.min(3, list.length);
+  if(!list.length){
+    bSay('مفيش عندي عطر يطابق الطلب ده دلوقتي. تحب أوريك المتاح كله؟');
+    bSetChips([{label:'وريني المتاح'},{label:'عطور رجالي',send:'رجالي'},{label:'عطور حريمي',send:'حريمي'}]);
+    return;
+  }
+  let intro = 'لقيتلك ';
+  if(budgetMiss) intro = 'مفيش عطر في حدود '+money(q.budget)+'، بس دي أقرب حاجات عندنا: ';
+  else intro = 'لقيتلك '+ar(BOT.shown)+' عطور قريبين من طلبك:';
+  bSay(intro);
+  const box = list.slice(0, BOT.shown).map(bCard).join('');
+  bPush('bot', box);
+  bSpeak(list[0].ar + '، ' + list[0].brand);
+  const chips = [{label:'شوف غيرهم'}];
+  if(list.length>BOT.shown) chips.push({label:'وريني كمان',send:'وريني كمان'});
+  chips.push({label:'السلة'});
+  bSetChips(chips);
+  BOT.step = 'choose';
+}
+function bMore(){
+  const list = BOT.results;
+  if(BOT.shown >= list.length){ bSay('دول كل اللي عندي في الطلب ده. تحب أوسّع البحث؟'); bSetChips([{label:'وريني المتاح كله'},{label:'رجالي',send:'رجالي'},{label:'حريمي',send:'حريمي'}]); return; }
+  const next = list.slice(BOT.shown, BOT.shown+3);
+  BOT.shown += next.length;
+  bPush('bot', next.map(bCard).join(''));
+  bSetChips([{label:'شوف غيرهم'},{label:'السلة'}]);
+}
+function bPick(slug){
+  const p = bySlug(slug); if(!p) return;
+  BOT.pick = p;
+  const sizes = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; });
+  bSay('اختيار حلو ✨ '+p.ar+' من '+p.brand+'.\nالمقاسات المتاحة:');
+  bPush('bot', '<div class="bsz">'+sizes.map(function(s){
+    return '<button type="button" data-act="size" data-slug="'+esc(p.slug)+'" data-ml="'+s.ml+'">'+ar(s.ml)+' مل · '+money(s.price)+'</button>';
+  }).join('')+'</div>');
+  BOT.step = 'size';
+}
+function bSize(slug, ml){
+  const p = bySlug(slug); if(!p) return;
+  const s = p.sizes.filter(function(x){ return x.ml===ml; })[0];
+  if(!s){ bSay('المقاس ده مش متاح دلوقتي.'); return; }
+  BOT.size = s;
+  Cart.add(p.slug, s.ml, 1);
+  bSay('تمام، '+p.ar+' '+ar(s.ml)+' مل ('+money(s.price)+') اتضاف للسلة ✅');
+  const t = totals();
+  bSay('إجمالي السلة دلوقتي '+money(t.sub)+' قبل الشحن.\nتحب نكمّل الأوردر؟');
+  bSetChips([{label:'أيوة كمّل'},{label:'لسه بتفرج'},{label:'السلة'}]);
+  BOT.step = 'confirmAdd';
+}
+function bStartOrder(){
+  BOT.order = {name:'',phone:'',gov:'',city:'',addr:''};
+  BOT.step = 'askName';
+  bSay('تمام. الاسم بالكامل؟');
+  bSetChips([]);
+}
+function bAskPhone(){ BOT.step='askPhone'; bSay('رقم الموبايل؟ (١١ رقم يبدأ بـ ٠١)'); }
+function bAskGov(){
+  BOT.step='askGov';
+  bSay('اختار المحافظة:');
+  const box = document.getElementById('botChips');
+  if(box){
+    box.innerHTML = '<select id="botGov">'+GOVS.map(function(g){ return '<option value="'+esc(g)+'">'+esc(g)+'</option>'; }).join('')+'</select>'+
+      '<button type="button" class="go" id="botGovOk">تأكيد</button>';
+    document.getElementById('botGovOk').onclick = function(){
+      const g = document.getElementById('botGov').value;
+      bUser(g);
+    };
+  }
+}
+function bAskCity(){
+  BOT.step='askCity';
+  const list = (CITIES[BOT.order.gov]||[]).slice(0,6);
+  bSay('مدينتك أو منطقتك في '+BOT.order.gov+'؟');
+  bSetChips(list.map(function(c){ return {label:c}; }).concat([{label:'أكتبها بنفسي'}]));
+}
+function bAskAddr(){ BOT.step='askAddr'; bSay('العنوان بالتفصيل: الشارع، رقم العمارة، الدور، وعلامة مميزة.'); bSetChips([]); }
+function bSummary(){
+  const L = Cart.lines();
+  const t = totals(BOT.order.gov);
+  const fee = t.free ? 0 : (shipFee(BOT.order.gov)||0);
+  const lines = L.map(function(l){ return '• '+l.ar+' — '+ar(l.ml)+' مل × '+ar(l.qty)+' = '+money(l.total); }).join('\n');
+  const txt = 'ملخص الأوردر:\n'+lines+'\n\nالاسم: '+BOT.order.name+'\nالموبايل: '+BOT.order.phone+
+    '\nالمحافظة: '+BOT.order.gov+'\nالمدينة: '+BOT.order.city+'\nالعنوان: '+BOT.order.addr+
+    '\n\nالشحن: '+(fee? money(fee):'مجاني')+'\nالإجمالي: '+money(t.goods+fee)+' (الدفع عند الاستلام)';
+  BOT.step='confirmOrder';
+  bSay(txt);
+  bSetChips([{label:'أكّد الأوردر'},{label:'أعدّل حاجة',send:'تعديل'},{label:'إلغاء'}]);
+}
+function bSubmit(){
+  const L = Cart.lines();
+  if(!L.length){ bSay('السلة فاضية. تحب نختار عطر الأول؟'); BOT.step='idle'; return; }
+  const o = BOT.order||{};
+  const t = totals(o.gov);
+  const fee = t.free ? 0 : (shipFee(o.gov)||0);
+  const promo = getPromo();
+  const order = {
+    id: orderId(), date: new Date().toISOString(),
+    name:o.name, phone:o.phone, gov:o.gov, city:o.city, address:o.addr, notes:'أوردر من مساعد المتجر',
+    items: L.map(function(l){ return {name:l.ar+' ('+l.en+')', ml:l.ml, qty:l.qty, price:l.price, total:l.total}; }),
+    subtotal: t.sub, bundle: t.bundle, promo: !!promo, promoCode: promo?promo.code:'', promoOff: t.promoOff,
+    shippingFee: fee, total: t.goods+fee, shipping: t.free?'free':'by_governorate', source:'bot'
+  };
+  try{ window.open(waLink(order),'_blank'); }catch(e){}
+  try{
+    fetch(ORDER_ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(order)});
+  }catch(e){}
+  try{ localStorage.setItem('kayan2_lastsub', JSON.stringify({phone:o.phone, ts:Date.now()})); }catch(e){}
+  try{ localStorage.setItem('kayan2_last', JSON.stringify(order)); }catch(e){}
+  Cart.clear();
+  BOT.step='done';
+  bSay('تم تسجيل أوردرك ✅\nرقم الأوردر: '+order.id+'\nالإجمالي: '+money(order.total)+' (الدفع عند الاستلام).\nهنكلمك على واتساب لتأكيد الأوردر قبل الشحن.');
+  bSay('لو واتساب مفتحش لوحده، اضغط زر الواتساب تحت.', {speak:false});
+  bSetChips([{label:'تتبّع أوردر',send:'تتبع'},{label:'عطر تاني',send:'عايز عطر تاني'}]);
+}
+function bHelp(){
+  bSay('أقدر أساعدك في: ترشيح عطر على مزاجك، مقاسات وأسعار، وإتمام الأوردر (دفع عند الاستلام).\nالشحن ٦٥–١٠٠ ج.م حسب المحافظة، ومجاني فوق ٢٠٠٠ ج.م.');
+  bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'حاجة للشغل'},{label:'السلة'}]);
+}
+
+function bHandle(text){
+  const raw = String(text||'').trim();
+  const toks = bToks(raw), t = toks.join(' ');
+
+  /* خطوات جمع بيانات الأوردر */
+  if(BOT.step==='askName'){
+    if(raw.length<3){ bSay('اكتب الاسم بالكامل من فضلك.'); return; }
+    BOT.order.name = raw.slice(0,60); bAskPhone(); return;
+  }
+  if(BOT.step==='askPhone'){
+    const ph = raw.replace(/[^0-9]/g,'').replace(/^20/,'0');
+    if(!/^01[0125][0-9]{8}$/.test(ph)){ bSay('رقم الموبايل لازم ١١ رقم ويبدأ بـ ٠١ (مثال 01012345678).'); return; }
+    BOT.order.phone = ph; bAskGov(); return;
+  }
+  if(BOT.step==='askGov'){
+    const g = GOVS.filter(function(x){ return bNorm(x)===bNorm(raw) || bNorm(x).indexOf(bNorm(raw))>=0; })[0];
+    if(!g){ bSay('اختار المحافظة من القايمة.'); bAskGov(); return; }
+    BOT.order.gov = g; bAskCity(); return;
+  }
+  if(BOT.step==='askCity'){
+    if(/بنفسي|اكتب|هكتب/.test(t)){ BOT.step='askCityFree'; bSay('اكتب اسم المدينة أو المنطقة.'); return; }
+    if(raw.length<2){ bSay('اكتب اسم المدينة أو المنطقة.'); return; }
+    BOT.order.city = raw.slice(0,40); bAskAddr(); return;
+  }
+  if(BOT.step==='askCityFree'){
+    if(raw.length<2){ bSay('اكتب اسم المدينة أو المنطقة.'); return; }
+    BOT.order.city = raw.slice(0,40); bAskAddr(); return;
+  }
+  if(BOT.step==='askAddr'){
+    if(raw.length<8){ bSay('العنوان محتاج تفاصيل أكتر: الشارع ورقم العمارة والدور.'); return; }
+    BOT.order.addr = raw.slice(0,160); bSummary(); return;
+  }
+  if(BOT.step==='confirmOrder'){
+    if(/اكد|أكد|تاكيد|تأكيد|تمام|ايوة|ايوه|موافق/.test(t)){ bSubmit(); return; }
+    if(/تعديل|اعدل|أعدل/.test(t)){ bStartOrder(); return; }
+    if(/الغاء|إلغاء|بلاش/.test(t)){ BOT.step='idle'; bSay('تمام، لغيت الأوردر. تحت أمرك في أي وقت.'); bSetChips([{label:'عايز عطر تاني'}]); return; }
+  }
+
+  /* أوامر عامة */
+  if(/^(الغاء|إلغاء|بلاش|ابدأ من جديد|من الاول)$/.test(t)){ bReset(); bSay('تمام، نبدأ من الأول.'); bGreet(); return; }
+  if(/^track$/.test(t) || /افتح صفحه التتبع|صفحه التتبع/.test(t)){ bClose(); go('#/track'); return; }
+  if(/تتبع|فين الاوردر|وصل فين/.test(t)){
+    bSay('تتبّع الأوردر من صفحة «تتبّع أوردر» برقم الأوردر ورقم الموبايل.');
+    bSetChips([{label:'افتح صفحة التتبع',send:'__track'}]);
+    return;
+  }
+  if(/شحن|توصيل|الشحن بكام/.test(t) && !/عطر|عايز/.test(t)){
+    bSay('الشحن: القاهرة والجيزة والإسكندرية ٦٥ ج.م، الدلتا والقناة ٧٥ ج.م، الصعيد ٨٥ ج.م، البحر الأحمر وسيناء ومطروح ١٠٠ ج.م، وبني سويف مجاني.\nومجاني فوق ٢٠٠٠ ج.م.');
+    bSetChips([{label:'عايز عطر'},{label:'السلة'}]);
+    return;
+  }
+  if(/^(السله|السلة|سلة)$/.test(t) || /^عرض السلة$/.test(t)){ bClose(); go('#/cart'); return; }
+  if(/الدفع|فيزا|كاش|فودافون/.test(t)){
+    bSay('الدفع عند الاستلام بس — مفيش مقدم ولا فيزا.');
+    bSetChips([{label:'عايز عطر'},{label:'السلة'}]);
+    return;
+  }
+  if(/^(اهلا|أهلا|هاي|هلا|السلام|سلام|هاي)$/.test(t) || /ازيك|عامل ايه/.test(t)){ bSay('أهلاً بيك 👋 عايز عطر لإيه؟'); bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'حاجة للشغل'}]); return; }
+
+  /* موافقة على المتابعة */
+  if(BOT.step==='confirmAdd'){
+    if(/لسه|بفرج|مش دلوقتي|بعدين/.test(t)){ bSay('تحت أمرك. لو عايز ترشيح تاني أو تشوف السلة، أنا هنا.'); bSetChips([{label:'وريني عطور تانية',send:'وريني المتاح'},{label:'السلة'}]); BOT.step='idle'; return; }
+    if(/كمل|ايوه|ايوة|تمام|موافق|يلا|اكد|ماشي|اوك/.test(t) && Cart.count()>0){ bStartOrder(); return; }
+  }
+  if(BOT.step==='choose' && /غيرهم|غير|كمان|تاني|وريني/.test(t)){ bMore(); return; }
+  if(/^(وريني المتاح|المتاح كله|كل العطور)$/.test(t) || /وريني المتاح/.test(t)){
+    const all = (PRODUCTS||[]).slice().sort(function(a,b){ return minP(a)-minP(b); });
+    bSay('عندنا '+ar(all.length)+' عطر. دي أول اختيارات:');
+    BOT.results = all; BOT.shown = Math.min(3, all.length);
+    bPush('bot', all.slice(0,3).map(bCard).join(''));
+    bSetChips([{label:'وريني كمان'},{label:'رجالي'},{label:'حريمي'}]);
+    BOT.step='choose';
+    return;
+  }
+
+  /* فهم الطلب وترشيح */
+  const q = bUnderstand(raw);
+  if(q.cat || q.budget || q.occ || q.fam.length || q.brand || q.cheap){
+    BOT.q = q;
+    const r = bRank(q);
+    let list = r.list;
+    if(q.cheap) list = list.slice().sort(function(a,b){ return minP(a)-minP(b); });
+    if(q.budget && !r.budgetMiss && !list.length) r.budgetMiss = true;
+    bShowResults(list, r.budgetMiss, q);
+    return;
+  }
+
+  /* عايز عطر بس مش محدد */
+  if(/عطر|عطور|رشح|اقترح|اقتراحی|اقتراح/.test(t)){
+    bSay('تحب العطر يكون رجالي ولا حريمي؟ ولا عندك مناسبة معينة؟');
+    bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'للجنسين'},{label:'حاجة للشغل'},{label:'سهرة'}]);
+    return;
+  }
+
+  /* مش فاهم */
+  bSay('مش متأكد إني فهمت قصدك. تحب أساعدك في إيه؟');
+  bSetChips([{label:'عطر رجالي'},{label:'عطر حريمي'},{label:'حاجة للشغل'},{label:'أرخص حاجة'}]);
+}
+
+/* تشغيل */
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bBuild);
+else bBuild();
 </script>
 </body>
 </html>
