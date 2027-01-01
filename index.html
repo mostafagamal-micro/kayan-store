@@ -202,6 +202,8 @@ header.site.dark .brand,header.site.dark .ico{color:#fff}
 .field textarea{min-height:80px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
 .field .err{display:none;font-size:10.5px;color:#b3261e;margin-top:5px;letter-spacing:.06em}
+.hp{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important}
+.coerr{display:none;font-size:12px;color:#b3261e;margin:10px 0 0;text-align:center;letter-spacing:.04em}
 .field.bad input,.field.bad select,.field.bad textarea{border-color:#d8a7a2;background:#fffaf9}
 .field.bad .err{display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -856,8 +858,14 @@ function chQ(i,q){ Cart.setQty(i,q); render(); }
 /* ---------- admin (#/admin) ---------- */
 const ADM = { pin:'', list:[], editing:null, msg:null, busy:false, loaded:false, loading:false };
 
-async function admPost(payload){
-  payload.pin = ADM.pin;
+async function admPostJSON(payload){
+  const body = JSON.stringify(payload);
+  const r = await fetch(ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body});
+  const t = await r.text();
+  return JSON.parse(t);
+}
+async function admPost(payload, pinOverride){
+  payload.pin = (pinOverride === undefined ? ADM.pin : pinOverride);
   const body = JSON.stringify(payload);
   try{
     const r = await fetch(ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body});
@@ -958,7 +966,7 @@ async function admLogin(){
   if(!v) return admMsg('err','اكتب الرقم السري');
   ADM.busy = true; ADM.msg = null; render();
   try{
-    const d = await apiGet('pincheck=1&pin=' + encodeURIComponent(v));
+    const d = await admPostJSON({action:'pincheck', pin:v});
     ADM.busy = false;
     if(d && d.ok){
       ADM.pin = v; sessionStorage.setItem('kayan_pin', v); ADM.loaded = false; ADM.msg = null; render();
@@ -1175,7 +1183,7 @@ async function admLoadOrders(){
   if(ADM.oloading) return;
   ADM.oloading = true;
   try{
-    const d = await apiGet('orders=1&pin=' + encodeURIComponent(ADM.pin));
+    const d = await admPostJSON({action:'orders', pin:ADM.pin});
     if(d && d.ok){ ADM.orders = d.orders || []; ADM.oloaded = true; }
     else if(d && d.error === 'pin'){ ADM.pin=''; sessionStorage.removeItem('kayan_pin'); ADM.loaded=false; ADM.oloaded=false; }
     else { ADM.msg = {t:'err', s:'مش عارف أقرا الأوردرات.'}; }
@@ -1303,7 +1311,9 @@ function vCheckout(){
         <div class="field hide" id="f-cityother"><label>اكتب مدينتك</label><input id="cityOther" placeholder="اسم المدينة أو المنطقة"><div class="err">اكتب اسم المدينة</div></div>
         <div class="field" id="f-addr"><label>العنوان بالتفصيل</label><textarea id="addr" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></textarea><div class="err">اكتب العنوان بالتفصيل</div></div>
         <div class="field"><label>ملاحظات (اختياري)</label><input id="notes" placeholder="وقت مناسب للتوصيل…"></div>
+        <div class="hp" aria-hidden="true"><label for="hp_note">ملاحظة</label><input id="hp_note" name="hp_note" type="text" tabindex="-1" autocomplete="off" value=""></div>
         <button class="btn" type="submit" id="coBtn">تأكيد الأوردر</button>
+        <p id="coErr" class="coerr"></p>
         <p style="font-size:10px;letter-spacing:.12em;color:var(--muted);text-align:center;margin:12px 0 0">بياناتك توصلنا على واتساب وتتسجل في سجل الطلبات.</p>
       </div>
       <div class="paysum">
@@ -1379,6 +1389,8 @@ const waLink = o => 'https://wa.me/'+WA+'?text='+encodeURIComponent(waText(o));
 
 async function submitOrder(e){
   e.preventDefault();
+  const hpEl = $('#hp_note');
+  if(hpEl && String(hpEl.value||'').trim()){ return; }
   const f = validate();
   if(!f){ const b=$('.field.bad input,.field.bad select,.field.bad textarea'); if(b) b.focus(); return; }
   const L = Cart.lines(), promo = getPromo(), t = totals(f.gov);
@@ -1388,6 +1400,12 @@ async function submitOrder(e){
     items:L.map(l=>({name:l.ar+' ('+l.en+')', ml:l.ml, qty:l.qty, price:l.price, total:l.total})),
     subtotal:t.sub, bundle:t.bundle, promo:!!promo, promoCode:promo?promo.code:'', promoOff:t.promoOff,
     shippingFee:fee, total:t.goods+fee, shipping: t.free?'free':'by_governorate', source:'web' };
+  const lastSub = (()=>{ try{ return JSON.parse(localStorage.getItem('kayan2_lastsub')||'null'); }catch(err){ return null; } })();
+  if(lastSub && lastSub.phone === f.phone && (Date.now() - Number(lastSub.ts||0)) < 60000){
+    const ce = $('#coErr');
+    if(ce){ ce.textContent = 'استنى دقيقة قبل ما تبعت أوردر تاني بنفس الرقم.'; ce.style.display = 'block'; }
+    return;
+  }
   const btn=$('#coBtn'); btn.disabled=true; btn.textContent='جاري التأكيد…';
   try{ localStorage.setItem('kayan2_last', JSON.stringify(o)); }catch(err){}
   try{ window.open(waLink(o),'_blank'); }catch(err){}
@@ -1395,6 +1413,7 @@ async function submitOrder(e){
     await fetch(ORDER_ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,
       headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});
   }catch(err){}
+  try{ localStorage.setItem('kayan2_lastsub', JSON.stringify({phone:f.phone, ts:Date.now()})); }catch(err){}
   Cart.clear(); localStorage.removeItem('kayan2_promo'); clearDraft();
   window.__last = o; location.hash = '#/done/'+o.id;
 }
@@ -1419,7 +1438,9 @@ function vTrack(){
   return `<div class="track">
     <span class="lbl">تتبّع</span>
     <h1>أوردرك فين؟</h1>
-    <div class="sub">اكتب رقم الموبايل اللي طلبت بيه</div>
+    <div class="sub">اكتب رقم الأوردر والموبايل اللي طلبت بيه</div>
+    <div class="field"><label>رقم الأوردر</label>
+      <input id="tid" autocomplete="off" placeholder="KY-000000-0000" style="letter-spacing:.1em"></div>
     <div class="field"><label>رقم الموبايل</label>
       <input id="tphone" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx"></div>
     <button class="btn" onclick="doTrack()">ابحث</button>
@@ -1428,14 +1449,16 @@ function vTrack(){
 }
 async function doTrack(){
   const ph = ($('#tphone').value||'').replace(/[^0-9]/g,'');
+  const oid = ($('#tid').value||'').trim().toUpperCase().replace(/\s+/g,'');
   const box = $('#tres');
   if(!/^01[0125][0-9]{8}$/.test(ph)){ box.innerHTML = '<p style="font-size:12px;color:#b3261e">اكتب رقم موبايل صحيح.</p>'; return; }
+  if(!/^KY-?[0-9]{6}-?[0-9]{4}$/.test(oid)){ box.innerHTML = '<p style="font-size:12px;color:#b3261e">اكتب رقم الأوردر زي اللي وصلك (مثال KY-270101-4688).</p>'; return; }
   box.innerHTML = '<p style="font-size:12px;color:var(--muted);letter-spacing:.14em">بنبحث…</p>';
   try{
-    const r = await fetch(ORDER_ENDPOINT+'?phone='+encodeURIComponent(ph));
+    const r = await fetch(ORDER_ENDPOINT+'?phone='+encodeURIComponent(ph)+'&id='+encodeURIComponent(oid));
     const d = await r.json();
     const os = d.orders || [];
-    if(!os.length){ box.innerHTML = '<p style="font-size:12.5px;color:var(--muted);line-height:2">مفيش أوردرات بالرقم ده. لو لسه طلبت، استنى دقيقة وجرب تاني، أو كلّمنا على واتساب.</p>'; return; }
+    if(!os.length){ box.innerHTML = '<p style="font-size:12.5px;color:var(--muted);line-height:2">مفيش أوردر بالرقم ده. اتأكد إن رقم الأوردر والموبايل مطابقين لنفس الأوردر، أو كلّمنا على واتساب.</p>'; return; }
     box.innerHTML = os.map(o=>`<div class="torder">
       <div class="top"><span class="id">${esc(o.id)}</span><span class="st">${esc(o.status)}</span></div>
       <div class="it">${esc(o.items)}</div>
@@ -1462,7 +1485,7 @@ function vPolicy(w){
     </table>
     <p style="font-size:12px;color:var(--muted)">مصاريف الشحن بتظهر في ملخص الأوردر قبل التأكيد.</p>
     <h2>الدفع</h2><p>عند الاستلام كاش للمندوب، من غير أي مقدم.</p>
-    <h2>المتابعة</h2><p>تقدر تتابع أوردرك من صفحة <a href="#/track" style="border-bottom:1px solid var(--gold)">تتبّع أوردر</a> برقم موبايلك.</p></div>`;
+    <h2>المتابعة</h2><p>تقدر تتابع أوردرك من صفحة <a href="#/track" style="border-bottom:1px solid var(--gold)">تتبّع أوردر</a> برقم الأوردر ورقم موبايلك (الاتنين لازم يطابقوا).</p></div>`;
   if(w==='returns') return `<div class="wrap policy"><span class="lbl">الاستبدال</span><h1>الاستبدال والاسترجاع</h1>${upd}
     <h2>الاستبدال</h2><p>لو وصلك عطر غلط أو العبوة بايظة، بنستبدله ببلاش خلال ٣ أيام من الاستلام، بشرط إن العبوة تبقى مقفولة بغلافها.</p>
     <h2>الاسترجاع</h2><p>لو غيّرت رأيك، بترجع العبوة مقفولة خلال ٣ أيام، وبنرد المبلغ بعد ما نتأكد إنها سليمة. العطور المفتوحة مش بترجع لأسباب صحية.</p>
