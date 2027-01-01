@@ -235,7 +235,7 @@ footer.site .lk{display:grid;gap:10px;font-size:12px;letter-spacing:.1em;color:r
 footer.site .lk a:hover{color:var(--gold2)}
 footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;padding-top:16px;font-size:10px;
   letter-spacing:.14em;color:rgba(246,241,231,.45);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.onprod .waf{display:none}
+.onprod .waf,.onflow .waf{display:none}
 .waf{position:fixed;inset-inline-start:16px;bottom:86px;z-index:56;width:48px;height:48px;border-radius:50%;
   background:#128C7E;color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 
@@ -895,6 +895,7 @@ function render(){
   window.scrollTo(0,0);
   requestAnimationFrame(()=>{ app.style.transition='opacity .45s cubic-bezier(.22,.61,.36,1)'; app.style.opacity='1'; });
   document.body.classList.toggle('onprod', h.startsWith('#/p/'));
+  document.body.classList.toggle('onflow', h==='#/cart'||h==='#/checkout'||h.startsWith('#/done/'));
   paint(); initReveal(); onScroll();
 }
 window.addEventListener('hashchange', render);
