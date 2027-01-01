@@ -1963,6 +1963,7 @@ function bMore(){
   if(BOT.shown >= list.length){ bSay('دول كل اللي عندنا في الطلب ده.'); bSetChips([{label:'وريني المتاح كله'},{label:'رجالي',send:'رجالي'},{label:'حريمي',send:'حريمي'}]); return; }
   const next = list.slice(BOT.shown, BOT.shown+3);
   BOT.shown += next.length;
+  bSay('وكمان:');
   bPush('bot', next.map(bCard).join(''));
   bSetChips([{label:'شوف غيرهم'},{label:'السلة'}]);
 }
