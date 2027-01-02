@@ -325,6 +325,17 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 .adm .ol{font-size:12.5px;line-height:1.9}
 .adm .ol em{font-style:normal;color:var(--muted);font-size:10.5px;display:inline-block;min-width:64px}
 .adm .oa{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-top:10px}
+.adm .stats4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.adm .stats4>div{border:1px solid var(--line);background:#fff;padding:10px 12px;border-radius:10px}
+.adm .stats4 b{display:block;font-family:var(--serif);font-size:17px;line-height:1.25}
+.adm .stats4 span{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+.adm .strow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.adm .prow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.adm .stchip{font-size:11px;padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:99px;color:#3a352f;font-family:inherit}
+.adm .stchip.on{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.adm .stchip b{font-weight:600;opacity:.75;margin-inline-start:3px}
+.adm .onote{width:100%;border:1px solid var(--line);background:#fff;padding:8px 10px;font-family:inherit;font-size:12px;border-radius:8px}
+.adm .oa{grid-template-columns:auto auto 1fr auto}
 .adm .oa select{padding:9px 8px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;border-radius:2px;width:100%}
 .adm .oa .mini{text-align:center;text-decoration:none;color:var(--ink)}
 body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
@@ -1227,7 +1238,7 @@ function vAdminForm(){
 }
 
 /* ---------- admin: orders ---------- */
-const OST = ['جديد','تم التأكيد','اتشحن','اتسلّم','ملغي'];
+const OST = ['جديد','تم التأكيد','اتشحن','اتسلّم','ملغي','مرتجع'];
 function admPhone(p){
   let d = String(p||'').replace(/[^0-9]/g,'');
   if(!d) return '';
@@ -1281,7 +1292,112 @@ async function admStatus(id, st){
 function admSetQ(v){ ADM.q = v; admDrawOrders(); }
 function admDrawOrders(){
   const box = document.getElementById('ordbox'); if(!box) return;
-  box.innerHTML = vAdminOrderRows();
+  box.innerHTML = vAdminOrderRows(admFiltered());
+}
+function vAdminOrderRows(passed){
+  const list = Array.isArray(passed) ? passed : admFiltered();
+  if(!list.length) return `<p class="sub" style="margin:0">مفيش أوردرات بالفلتر ده.</p>`;
+  return list.map(function(o){
+    const ph = admPhone(o.phone);
+    const st = OST.indexOf(o.status)>=0 ? o.status : 'جديد';
+    const hist = Array.isArray(o.history) ? o.history.slice(-4) : [];
+    return `<div class="ord">
+      <div class="oh">
+        <div><b>${esc(o.id)}</b><span>${esc(admDate(o.date))}</span></div>
+        <div class="ot">${money(o.total)}</div>
+      </div>
+      <div class="strow" style="margin:2px 0 8px">
+        ${OST.map(function(s){ return `<button class="stchip ${s===st?'on':''}" onclick="admStatus('${esc(o.id)}','${s}')">${s}</button>`; }).join('')}
+      </div>
+      <div class="ol">
+        <div><em>الاسم</em>${esc(o.name)}</div>
+        <div><em>الموبايل</em>${esc(o.phone)}</div>
+        <div><em>العنوان</em>${esc(o.gov)}${o.city? ' — '+esc(o.city):''} · ${esc(o.address||'—')}</div>
+        <div><em>المنتجات</em>${esc(o.items||'—')} <span style="color:var(--muted)">(${ar(o.qty||0)} قطعة)</span></div>
+        ${o.coupon? `<div><em>الخصم</em>${esc(o.coupon)} — ${money(o.couponOff||0)}</div>`:''}
+        ${o.notes? `<div><em>ملاحظات الزبون</em>${esc(o.notes)}</div>`:''}
+        ${hist.length? `<div><em>السجل</em>${hist.map(function(h){ const d=new Date(h.t); return esc(h.s)+' · '+admDate(h.t)+' '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }).join(' ← ')}</div>`:''}
+      </div>
+      <div class="oa">
+        <a class="mini" href="tel:+${ph}">اتصال</a>
+        <a class="mini" href="https://wa.me/${ph}" target="_blank" rel="noopener">واتساب</a>
+        <input class="onote" id="note_${esc(o.id)}" value="${esc(o.adminNote||'')}" placeholder="ملاحظة على الأوردر" onkeydown="if(event.key==='Enter'){admNote('${esc(o.id)}')}">
+        <button class="mini" onclick="admNote('${esc(o.id)}')">حفظ</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function admNote(id){
+  const el = document.getElementById('note_'+id);
+  const val = el ? el.value : '';
+  const res = await admPost({action:'ordernote', id:id, note:val});
+  const o = (ADM.orders||[]).find(function(x){ return x.id===id; });
+  if(res && res.ok){ if(o) o.adminNote = val; ADM.msg = {t:'ok', s:'الملاحظة اتحفظت.'}; }
+  else { ADM.msg = {t:'err', s:'الملاحظة ماتحفظتش. جرّب تاني.'}; }
+  render();
+}
+
+function admPeriodStart(p){
+  const now = new Date();
+  if(p==='today'){ return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); }
+  if(p==='week'){ return now.getTime() - 7*864e5; }
+  if(p==='month'){ return new Date(now.getFullYear(), now.getMonth(), 1).getTime(); }
+  return 0;
+}
+function admFiltered(){
+  const q = String(ADM.q||'').trim().replace(/[^0-9A-Za-z\u0600-\u06FF]/g,'').toLowerCase();
+  const from = admPeriodStart(ADM.period||'all');
+  return (ADM.orders||[]).filter(function(o){
+    const ts = new Date(o.date).getTime();
+    if(from && !(ts >= from)) return false;
+    if(ADM.st && String(o.status||'جديد') !== ADM.st) return false;
+    if(q){
+      const id = String(o.id||'').replace(/[^0-9A-Za-z\u0600-\u06FF]/g,'').toLowerCase();
+      const ph = String(o.phone||'').replace(/[^0-9]/g,'');
+      if(id.indexOf(q)<0 && ph.indexOf(q.replace(/[^0-9]/g,''))<0 && String(o.name||'').toLowerCase().indexOf(q)<0) return false;
+    }
+    return true;
+  });
+}
+function vAdminOrders(){
+  const all = ADM.orders || [];
+  const today = admToday(new Date().toISOString());
+  const bySt = {};
+  OST.forEach(function(s){ bySt[s]=0; });
+  all.forEach(function(o){ const s = OST.indexOf(o.status)>=0?o.status:'جديد'; bySt[s]++; });
+  const sold = all.filter(function(o){ return ['ملغي','مرتجع'].indexOf(o.status)<0; });
+  const collected = all.filter(function(o){ return o.status==='اتسلّم'; }).reduce(function(a,o){ return a+(Number(o.total)||0); },0);
+  const pending = all.filter(function(o){ return ['جديد','تم التأكيد','اتشحن'].indexOf(o.status)>=0; }).reduce(function(a,o){ return a+(Number(o.total)||0); },0);
+  const sales = sold.reduce(function(a,o){ return a+(Number(o.total)||0); },0);
+  const avg = sold.length ? Math.round(sales/sold.length) : 0;
+  const cnt = function(p){ const from = admPeriodStart(p); return all.filter(function(o){ return new Date(o.date).getTime() >= from; }).length; };
+  const list = admFiltered();
+  const periods = [['today','النهاردة'],['week','٧ أيام'],['month','الشهر'],['all','الكل']];
+  return admShell(`
+    ${ADM.msg? `<div class="msg ${ADM.msg.t}">${esc(ADM.msg.s)}</div>` : ''}
+    <div class="stats4">
+      <div><b>${ar(cnt('today'))}</b><span>النهاردة</span></div>
+      <div><b>${ar(cnt('week'))}</b><span>٧ أيام</span></div>
+      <div><b>${ar(cnt('month'))}</b><span>الشهر</span></div>
+      <div><b>${ar(all.length)}</b><span>الإجمالي</span></div>
+    </div>
+    <div class="stats4">
+      <div><b>${money(sales)}</b><span>إجمالي المبيعات</span></div>
+      <div><b style="color:#1f7a45">${money(collected)}</b><span>اتخصّل (اتسلّم)</span></div>
+      <div><b style="color:#B23B3B">${money(pending)}</b><span>معلّق</span></div>
+      <div><b>${money(avg)}</b><span>متوسط الأوردر</span></div>
+    </div>
+    <div class="strow">
+      ${OST.map(function(s){ return `<button class="stchip ${ADM.st===s?'on':''}" onclick="ADM.st='${ADM.st===s?'':s}';render()">${s} <b>${ar(bySt[s]||0)}</b></button>`; }).join('')}
+    </div>
+    <div class="sbar">
+      <input id="oq" value="${esc(ADM.q||'')}" placeholder="دوّر برقم الأوردر أو الموبايل أو الاسم" oninput="admSetQ(this.value)">
+      <button class="mini" onclick="ADM.oloaded=false;render();">تحديث</button>
+    </div>
+    <div class="prow">
+      ${periods.map(function(p){ return `<button class="stchip ${(ADM.period||'all')===p[0]?'on':''}" onclick="ADM.period='${p[0]}';render()">${p[1]}</button>`; }).join('')}
+    </div>
+    <div id="ordbox">${ADM.oloaded? vAdminOrderRows(list) : '<p class="sub">بيحمّل الأوردرات…</p>'}</div>`);
 }
 function vAdminOrderRows(){
   const q = String(ADM.q||'').trim().replace(/[^0-9A-Za-z\u0600-\u06FF]/g,'').toLowerCase();
@@ -2587,7 +2703,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270106b';
+  var BUILD = '20270107a';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
