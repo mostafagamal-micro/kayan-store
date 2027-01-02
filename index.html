@@ -2274,6 +2274,7 @@ function bSummary(){
   const lines = L.map(function(l){ return '• '+l.ar+' — '+ar(l.ml)+' مل × '+ar(l.qty)+' = '+bmoney(l.total); }).join('\n');
   const txt = 'الأوردر:\n'+lines+'\n\n'+BOT.order.name+'\n'+BOT.order.phone+
     '\n'+BOT.order.gov+' — '+BOT.order.city+'\n'+BOT.order.addr+
+    (t.couponOff? '\nخصم '+t.coupon.code+': − '+bmoney(t.couponOff) : '')+
     '\n\nالشحن: '+(fee? bmoney(fee):'مجاني')+'\nالإجمالي: '+bmoney(t.goods+fee)+' دفع عند الاستلام';
   BOT.step='confirmOrder';
   bSay(txt);
@@ -2586,7 +2587,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270106a';
+  var BUILD = '20270106b';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
