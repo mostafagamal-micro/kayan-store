@@ -119,6 +119,9 @@ header.site.dark .brand,header.site.dark .ico{color:#fff}
 .card .pr{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-size:13.5px;font-weight:600}
 .card .pr s{color:#a9a29a;font-weight:300;font-size:11.5px}
 .card .pr em{font-style:normal;font-weight:400;font-size:11px;color:var(--muted)}
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,video,iframe{max-width:100%}
+h1,h2,h3,p,span,div,button,a,input,textarea,label{overflow-wrap:break-word}
 
 /* product */
 .pd{padding:76px 0 0}
@@ -206,7 +209,7 @@ header.site.dark .brand,header.site.dark .ico{color:#fff}
 .field textarea{min-height:80px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
 .field .err{display:none;font-size:10.5px;color:#b3261e;margin-top:5px;letter-spacing:.06em}
-.hp{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important}
+.hp{position:absolute!important;inset-inline-start:0!important;left:auto!important;top:auto!important;width:1px!important;height:1px!important;margin:-1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important}
 .coerr{display:none;font-size:12px;color:#b3261e;margin:10px 0 0;text-align:center;letter-spacing:.04em}
 .field.bad input,.field.bad select,.field.bad textarea{border-color:#d8a7a2;background:#fffaf9}
 .field.bad .err{display:block}
@@ -375,8 +378,9 @@ body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
 /* ---------- chat bot ---------- */
 .bot-fab{position:fixed;inset-inline-end:16px;bottom:14px;z-index:90;width:52px;height:52px;border-radius:50%;
   background:var(--ink);color:var(--gold2);display:grid;place-items:center;box-shadow:0 8px 24px rgba(18,16,14,.3);
-  border:1px solid rgba(216,180,114,.55);transition:transform .25s var(--ease)}
+  border:1px solid rgba(216,180,114,.55);transition:transform .25s var(--ease),opacity .22s var(--ease)}
 .bot-fab:active{transform:scale(.94)}
+body.scrolling .bot-fab{opacity:0;transform:scale(.9);pointer-events:none}
 body.hasbuybar .bot-fab{bottom:86px}
 .cartbar{position:fixed;inset-inline:0;bottom:0;z-index:56;background:rgba(246,241,231,.98);backdrop-filter:blur(12px);
   border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
@@ -384,7 +388,7 @@ body.hasbuybar .bot-fab{bottom:86px}
 .cartbar .p small{display:block;font-size:9.5px;color:var(--muted);font-weight:400;letter-spacing:.12em;margin-top:3px}
 .cartbar .btn{flex:1;margin:0;text-align:center}
 .pagepad{padding-bottom:110px}
-@media(max-width:759px){ footer.site{padding-bottom:104px} .pd{padding-bottom:104px} }
+@media(max-width:759px){ footer.site{padding-bottom:140px} .pd{padding-bottom:6px} .sec{padding-top:44px} }
 .bot-fab .ping{position:absolute;top:3px;inset-inline-start:3px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:1px solid var(--ivory)}
 .bot-panel{position:fixed;inset-inline:0;bottom:0;z-index:95;background:var(--ivory);border-top:1px solid var(--line);
   box-shadow:0 -14px 44px rgba(18,16,14,.2);display:flex;flex-direction:column;height:min(84vh,680px);
@@ -406,7 +410,7 @@ body.hasbuybar .bot-fab{bottom:86px}
 .bm.bot .say{display:none;align-items:center;gap:5px;margin-top:7px;padding:4px 9px;border:1px solid var(--line);
   background:var(--ivory2);color:var(--muted);font-family:inherit;font-size:10px;letter-spacing:.1em;border-radius:20px;cursor:pointer}
 .bm.bot .say:active{opacity:.6}
-html.tts-ok .bm.bot .say{display:inline-flex}
+.bm.bot .say{display:inline-flex}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 10px}
 .bchips button{font-size:11.5px;padding:7px 12px;border:1px solid var(--gold);color:#6b4f1d;background:#fff;border-radius:999px}
 .bchips button:active{background:var(--gold);color:#fff}
@@ -751,6 +755,9 @@ function onScroll(){
   const y = window.scrollY;
   h.classList.toggle('solid', !isHome || y > 60);
   h.classList.toggle('dark', isHome && y <= 60);
+  document.body.classList.add('scrolling');
+  clearTimeout(window.__scT);
+  window.__scT = setTimeout(function(){ document.body.classList.remove('scrolling'); }, 700);
 }
 window.addEventListener('scroll', onScroll, {passive:true});
 function toggleMenu(on){ $('#menu').classList.toggle('on', !!on); document.body.style.overflow = on ? 'hidden' : ''; }
@@ -998,7 +1005,7 @@ function vCart(){
     <div class="th"><img src="${esc(l.img)}" alt="${esc(l.ar)}"></div>
     <div class="in">
       <h3>${esc(l.ar)}</h3>
-      <div class="m">${esc(l.en)} · ${l.ml} مل</div>
+      <div class="m">${l.ml} مل</div>
       <div class="row">
         <div class="qty"><button onclick="chQ(${l.idx},${l.qty-1})">−</button><span>${l.qty}</span><button onclick="chQ(${l.idx},${l.qty+1})">+</button></div>
         <div class="lp">${money(l.total)}</div>
@@ -2314,7 +2321,114 @@ function bSpoken(text){
   t = ar(t);
   return t.replace(/\s+/g, ' ').trim();
 }
+
+/* ---------- صوت مصري طبيعي: ملفات mp3 جاهزة على الموقع ---------- */
+const SAY = {data:null, keys:null, loading:false, waiters:[], token:0, el:null};
+
+function sayFetch(cb){
+  if(SAY.data){ cb(); return; }
+  SAY.waiters.push(cb);
+  if(SAY.loading) return;
+  SAY.loading = true;
+  fetch('bot-audio.json', {cache:'force-cache'})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      SAY.data = j || {};
+      SAY.keys = Object.keys(SAY.data).sort(function(a,b){ return b.length - a.length; });
+    })
+    .catch(function(e){ console.warn('[kayan bot] ملف الصوت مش متاح', e && e.message); SAY.data = {}; SAY.keys = []; })
+    .then(function(){
+      SAY.loading = false;
+      const w = SAY.waiters.splice(0);
+      w.forEach(function(f){ try{ f(); }catch(e){} });
+    });
+}
+function sayNorm(t){
+  let s = String(t||'').replace(/ج\.م/g, ' \u0001 ');
+  s = s.replace(/[^\u0600-\u06FF0-9\s]/g, ' ');
+  s = s.replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); });
+  s = s.replace(/\u0001/g, 'ج.م');
+  return s.replace(/\s+/g, ' ').trim();
+}
+function sayHas(k){ return !!(SAY.data && SAY.data[k]); }
+function sayNums(n, out){
+  const s = String(n);
+  if(sayHas(s)){ out.push(s); return out; }
+  if(n >= 1000){
+    const th = Math.floor(n/1000)*1000, r = n % 1000;
+    if(sayHas(String(th))){ out.push(String(th)); if(r){ out.push('و'); sayNums(r, out); } return out; }
+  }
+  if(n >= 100){
+    const h = Math.floor(n/100)*100, r = n % 100;
+    if(sayHas(String(h))){ out.push(String(h)); if(r){ out.push('و'); sayNums(r, out); } return out; }
+  }
+  if(n > 20 && n < 100){
+    const t = Math.floor(n/10)*10, u = n % 10;
+    if(u && sayHas(String(u)) && sayHas(String(t))){ out.push(String(u)); out.push('و'); out.push(String(t)); return out; }
+  }
+  return out;
+}
+function sayPlan(text){
+  const t = sayNorm(text);
+  const keys = SAY.keys || [];
+  const parts = [];
+  let i = 0, matched = 0;
+  const total = t.replace(/\s/g, '').length;
+  while(i < t.length){
+    const ch = t.charAt(i);
+    if(ch >= '0' && ch <= '9'){
+      let j = i;
+      while(j < t.length && t.charAt(j) >= '0' && t.charAt(j) <= '9') j++;
+      const got = sayNums(Number(t.slice(i, j)), []);
+      if(got.length){ for(let g = 0; g < got.length; g++) parts.push(got[g]); matched += (j - i); }
+      i = j;
+      continue;
+    }
+    let hit = '';
+    for(let k = 0; k < keys.length; k++){
+      const key = keys[k];
+      if(key.length > 1 && t.substr(i, key.length) === key){ hit = key; break; }
+    }
+    if(hit){ parts.push(hit); matched += hit.replace(/\s/g, '').length; i += hit.length; }
+    else i++;
+  }
+  return {parts: parts, cov: total ? matched / total : 0};
+}
+function sayStop(){
+  SAY.token++;
+  try{ if(SAY.el){ SAY.el.pause(); SAY.el = null; } }catch(e){}
+}
+function sayPlay(parts){
+  const token = ++SAY.token;
+  let i = 0;
+  function next(){
+    if(token !== SAY.token) return;
+    if(i >= parts.length){ SAY.el = null; return; }
+    const b64 = SAY.data[parts[i++]];
+    if(!b64){ next(); return; }
+    const a = new Audio('data:audio/mpeg;base64,' + b64);
+    SAY.el = a;
+    a.onended = next;
+    a.onerror = next;
+    const pr = a.play();
+    if(pr && pr.catch) pr.catch(function(e){ console.warn('[kayan bot] تعذر تشغيل الصوت', e && e.message); if(token === SAY.token) next(); });
+  }
+  next();
+}
+
 function bSpeak(text){
+  const raw = bStrip(text);
+  if(!raw) return;
+  if(!SAY.data) toast('بنجهّز الصوت…');
+  sayFetch(function(){
+    const plan = sayPlan(raw);
+    if(plan.parts.length && plan.cov >= 0.5){ sayStop(); sayPlay(plan.parts); return; }
+    if(bTtsVoice()){ bSpeakDevice(raw); return; }
+    toast('الرد ده مش متاح صوت');
+  });
+}
+
+function bSpeakDevice(text){
   if(!('speechSynthesis' in window)) return;
   if(!bTtsVoice()) return;
   const t = bSpoken(bStrip(text)).slice(0,300);
@@ -2351,7 +2465,7 @@ function bSpeak(text){
   };
   setTimeout(fire, (function(){ try{ return (ss.speaking||ss.pending) ? 120 : 0; }catch(e){ return 0; } })());
 }
-function bStopSpeak(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+function bStopSpeak(){ sayStop(); try{ window.speechSynthesis.cancel(); }catch(e){} }
 function bToggleVoice(){
   BOT.voice = !BOT.voice;
   try{ localStorage.setItem('kayan_bot_voice', BOT.voice?'1':'0'); }catch(e){}
@@ -2945,7 +3059,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270114h';
+  var BUILD = '20270114i';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
