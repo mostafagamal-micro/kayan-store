@@ -351,6 +351,12 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 .adm .oid{font-size:15px;letter-spacing:.04em}
 .adm .sortsel{border:1px solid var(--line);background:#fff;font-family:inherit;font-size:11px;padding:6px 8px;border-radius:99px}
 .adm .listInfo{font-size:10.5px;color:var(--muted);margin:2px 0 8px}
+.kitb{background:var(--ink);color:var(--ivory);padding:26px 22px;margin:26px auto 6px;text-align:center}
+.kitb .lbl{color:var(--gold2);letter-spacing:.22em}
+.kitb h2{font-family:var(--serif);font-size:clamp(24px,7vw,34px);line-height:1.35;margin:10px 0 10px;color:var(--ivory)}
+.kitb p{font-size:13.5px;line-height:1.85;color:#E7DFD1;margin:0 0 18px}
+.kitb .btn{display:inline-block;background:var(--gold);color:#12100E;padding:14px 34px;font-size:12px;letter-spacing:.14em;border:none}
+.kitnote{font-size:12px;line-height:1.8;color:#6f665c;margin-top:12px;padding:10px 12px;border:1px dashed var(--gold);background:#FBF7EF}
 .adm .oa select{padding:9px 8px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;border-radius:2px;width:100%}
 .adm .oa .mini{text-align:center;text-decoration:none;color:var(--ink)}
 body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
@@ -471,6 +477,7 @@ const FREE_OVER = 2000;
 const BUNDLE_QTY = 2;        /* اشتري ٢ ووفّر */
 const BUNDLE_PCT = 10;
 const PROMO = { code: "KAYAN10", pct: 10 };
+const KIT_SLUG = 'kayan-discovery';
 const GOVS = ["الإسكندرية","القاهرة","الجيزة","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
 
 const $ = s => document.querySelector(s);
@@ -611,17 +618,19 @@ function setCoupon(c){ try{ if(c) localStorage.setItem('kayan2_coupon', JSON.str
 async function couponApply(code){
   const c = String(code||'').trim().toUpperCase();
   if(!c){ return {ok:false, error:'empty'}; }
+  if(Cart.lines().some(function(l){ return l.slug===KIT_SLUG; })){ return {ok:false, error:'kit'}; }
   const t = totals();
+  const has100 = Cart.lines().some(function(l){ return Number(l.ml)===100; }) ? 1 : 0;
   try{
     const r = await fetch(ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({action:'couponcheck', code:c, subtotal: Math.max(0, t.sub - t.bundle)})});
+      body:JSON.stringify({action:'couponcheck', code:c, subtotal: Math.max(0, t.sub - t.bundle), has100: has100})});
     const j = await r.json();
     if(j && j.ok){ setCoupon({code:j.code, type:j.type, value:j.value, off:j.off, min:j.min}); }
     return j || {ok:false, error:'net'};
   }catch(e){ return {ok:false, error:'net'}; }
 }
 function couponMsg(err, j){
-  const m = {notfound:'الكود مش موجود.', off:'الكود متوقف.', expired:'الكود انتهت مدته.', usedup:'الكود خلصت عدد استخداماته.', min:'السلة أقل من الحد الأدنى للكود' + (j && j.min ? ' ('+j.min+' ج.م)' : '') + '.', empty:'اكتب الكود الأول.', net:'مش قادر أتأكد من الكود دلوقتي، جرّب تاني.'};
+  const m = {notfound:'الكود مش موجود.', off:'الكود متوقف.', expired:'الكود انتهت مدته.', usedup:'الكود خلصت عدد استخداماته.', min:'السلة أقل من الحد الأدنى للكود' + (j && j.min ? ' ('+j.min+' ج.م)' : '') + '.', empty:'اكتب الكود الأول.', net:'مش قادر أتأكد من الكود دلوقتي، جرّب تاني.', kit:'كشف كيان مش داخل في أي خصم.', kit100:'الكود شغال على إزازة ١٠٠ مل بس — ضيف مقاس ١٠٠ مل للسلة الأول.'};
   return m[err] || 'الكود مش شغال.';
 }
 const CITIES = {
@@ -666,8 +675,12 @@ function shipFee(gov){
 }
 function totals(gov){
   const sub = Cart.sub(), qty = Cart.count();
-  const bundleOn = qty >= BUNDLE_QTY;
-  const bundle = bundleOn ? Math.round(sub * BUNDLE_PCT / 100) : 0;
+  const kitLines = Cart.lines().filter(function(l){ return l.slug===KIT_SLUG; });
+  const kitSub = kitLines.reduce(function(a,l){ return a+l.total; }, 0);
+  const kitQty = kitLines.reduce(function(a,l){ return a+l.qty; }, 0);
+  const baseQty = qty - kitQty, baseSub = Math.max(0, sub - kitSub);
+  const bundleOn = baseQty >= BUNDLE_QTY;
+  const bundle = bundleOn ? Math.round(baseSub * BUNDLE_PCT / 100) : 0;
   const cp = getCoupon();
   const couponOff = cp ? Math.max(0, Math.min(Number(cp.off)||0, Math.max(0, sub - bundle))) : 0;
   const goods = Math.max(0, sub - bundle - couponOff);
@@ -747,7 +760,9 @@ function doSearch(){
 
 /* ---------- home ---------- */
 function vHome(){
-  const LIST = withCat(PRODUCTS);
+  const LIST = withCat(PRODUCTS).slice().sort(function(a,b){
+    return (b.slug===KIT_SLUG?1:0) - (a.slug===KIT_SLUG?1:0);
+  });
   const cards = LIST.map((p,i)=>{
     const s = pick(p), off = offPct(s.price, s.compare);
     return `<a class="card rv" href="#/p/${p.slug}" style="transition-delay:${(i%4)*60}ms">
@@ -776,6 +791,13 @@ function vHome(){
   </section>
 
   <div class="mq"><div>${'<span>الدفع عند الاستلام</span><span>شحن مجاني فوق ٢٠٠٠ ج.م</span><span>أصلي ١٠٠٪</span><span>مجموعة مختارة</span>'.repeat(3)}</div></div>
+
+  <section class="kitb wrap rv">
+    <span class="lbl">كشف كيان</span>
+    <h2>مش عارف تختار؟<br>جرّب قبل ما تشتري</h2>
+    <p>كشف كيان — ٥ عينات ٣ مل بـ١٥٠ ج.م.<br>سعر الكشف بيرجعلك كله خصم على إزازة ١٠٠ مل.</p>
+    <a class="btn gold" href="#/p/kayan-discovery">اطلب الكشف</a>
+  </section>
 
   <section class="sec wrap" id="collection">
     <div class="sec-h rv">
@@ -849,6 +871,7 @@ function vProduct(slug){
           <button class="btn" onclick="addP('${p.slug}',0)">أضف للسلة</button>
           <button class="btn gold" style="margin-top:9px" onclick="addP('${p.slug}',1)">اشتري الآن</button>
         </div>
+        ${p.slug===KIT_SLUG? `<div class="kitnote">الكود بيوصلك مع الكشف، وبيرجّعلك الـ١٥٠ كاش على إزازة ١٠٠ مل.</div>` : ''}
 
         ${tiers?`<div class="notes"><span class="lbl">هرم النوتات</span><div class="pyr">${tiers}</div>${chips?`<div class="chips">${chips}</div>`:''}</div>`:''}
 
@@ -952,7 +975,7 @@ function removeCoupon(){ setCoupon(null); render(); }
 function chQ(i,q){ Cart.setQty(i,q); render(); }
 
 /* ---------- admin (#/admin) ---------- */
-const ADM = { pin:'', list:[], editing:null, msg:null, busy:false, loaded:false, loading:false, tab:'products', coupons:[], cloaded:false, cloading:false, cform:null, orders:[], oloaded:false, oloading:false, q:'', st:'', period:'all', sort:'new', limit:20, actMore:false };
+const ADM = { kits:null, pin:'', list:[], editing:null, msg:null, busy:false, loaded:false, loading:false, tab:'products', coupons:[], cloaded:false, cloading:false, cform:null, orders:[], oloaded:false, oloading:false, q:'', st:'', period:'all', sort:'new', limit:20, actMore:false };
 
 async function admPostJSON(payload){
   const body = JSON.stringify(payload);
@@ -1491,6 +1514,7 @@ async function admLoadCoupons(){
     if(d && d.ok){ ADM.coupons = d.coupons || []; ADM.cloaded = true; }
     else if(d && d.error === 'pin'){ ADM.pin=''; sessionStorage.removeItem('kayan_pin'); ADM.cloaded=false; }
     else { ADM.msg = {t:'err', s:'مش عارف أقرا الأكواد.'}; }
+    try{ const kd = await admPostJSON({action:'kits', pin:ADM.pin}); if(kd && kd.ok){ ADM.kits = kd.stats; } }catch(e){}
   }catch(e){ ADM.msg = {t:'err', s:'النت فصل. جرّب تاني.'}; }
   ADM.cloading = false;
   render();
@@ -1587,6 +1611,15 @@ function vAdminCoupons(){
     </div>`;
   }).join('');
   return admShell(`
+    ${ADM.kits? `<div class="todoBox" style="margin-bottom:14px">
+      <div class="todoHd"><b>كشف كيان</b><span>${ar(ADM.kits.total)} كشف</span></div>
+      <div class="kpis" style="margin:0">
+        <div><b>${ar(ADM.kits.total)}</b><span>كشف اتباع</span></div>
+        <div><b style="color:#1f7a45">${ar(ADM.kits.used)}</b><span>كود اتستخدم</span></div>
+        <div><b style="color:#B23B3B">${ar(ADM.kits.open)}</b><span>لسه متستخدمش</span></div>
+      </div>
+      <div style="font-size:11px;color:#8a6a2f;margin-top:8px">نسبة التحويل: ${ar(ADM.kits.rate)}٪ — من كل ١٠٠ كشف، ${ar(ADM.kits.rate)} بيرجعوا يشتروا إزازة ١٠٠ مل.</div>
+    </div>`:''}
     <button class="mini" style="width:100%;margin-bottom:14px" onclick="cFormNew()">+ كود جديد</button>
     ${ADM.msg? `<div class="msg ${ADM.msg.t}">${esc(ADM.msg.s)}</div>` : ''}
     ${ADM.cloaded ? (rows || '<div class="card"><p class="sub" style="margin:0">مفيش أكواد لسه.</p></div>') : '<div class="card"><p class="sub" style="margin:0">بيحمّل الأكواد…</p></div>'}
@@ -1689,6 +1722,7 @@ function waText(o){
   if(o.bundle) t+='\nخصم اشتري ٢: -'+o.bundle+' ج.م';
   if(o.coupon) t+='\nخصم '+o.coupon+': -'+o.couponOff+' ج.م';
   t+='\nالشحن: '+(o.shippingFee?o.shippingFee+' ج.م':'مجاني');
+  if(o.kitCode) t+='\n\nكود كشف كيان بتاعك: '+o.kitCode+'\nالكود ده خصم ١٥٠ ج.م على إزازة ١٠٠ مل، صالح ٦٠ يوم، ومرة واحدة بس.';
   t+='\nالإجمالي: '+o.total+' ج.م';
   if(o.notes) t+='\nملاحظات: '+o.notes;
   return t;
@@ -1702,12 +1736,14 @@ async function submitOrder(e){
   const f = validate();
   if(!f){ const b=$('.field.bad input,.field.bad select,.field.bad textarea'); if(b) b.focus(); return; }
   const L = Cart.lines(), cp = getCoupon(), t = totals(f.gov);
+  const hasKit = L.some(function(l){ return l.slug === KIT_SLUG; });
   const fee = t.free ? 0 : (shipFee(f.gov) || 0);
   const o = { id:orderId(), date:new Date().toISOString(), name:f.name, phone:f.phone, gov:f.gov, city:f.city,
     address:f.addr, notes:$('#notes').value.trim(),
     items:L.map(l=>({name:l.ar+' ('+l.en+')', ml:l.ml, qty:l.qty, price:l.price, total:l.total})),
     subtotal:t.sub, bundle:t.bundle, coupon: cp?cp.code:'', couponOff: t.couponOff,
     shippingFee:fee, total:t.goods+fee, shipping: t.free?'free':'by_governorate', source:'web' };
+  o.items = L.map(function(l){ return {slug:l.slug, name:l.ar+' ('+l.en+')', ml:l.ml, qty:l.qty, price:l.price, total:l.total}; });
   const lastSub = (()=>{ try{ return JSON.parse(localStorage.getItem('kayan2_lastsub')||'null'); }catch(err){ return null; } })();
   if(lastSub && lastSub.phone === f.phone && (Date.now() - Number(lastSub.ts||0)) < 60000){
     const ce = $('#coErr');
@@ -1715,6 +1751,14 @@ async function submitOrder(e){
     return;
   }
   const btn=$('#coBtn'); btn.disabled=true; btn.textContent='جاري التأكيد…';
+  if(hasKit){
+    try{
+      const kr = await fetch(ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'kitcode', orderId:o.id, phone:f.phone})});
+      const kj = await kr.json();
+      if(kj && kj.code){ o.kitCode = kj.code; }
+    }catch(err){}
+  }
   try{ localStorage.setItem('kayan2_last', JSON.stringify(o)); }catch(err){}
   try{ window.open(waLink(o),'_blank'); }catch(err){}
   try{
@@ -2402,9 +2446,10 @@ function bSummary(){
   bSay(txt);
   bSetChips([{label:'أكّد الأوردر'},{label:'أعدّل حاجة',send:'تعديل'},{label:'إلغاء'}]);
 }
-function bSubmit(){
+async function bSubmit(){
   const L = Cart.lines();
   if(!L.length){ bSay('السلة فاضية — نختار عطر الأول؟'); BOT.step='idle'; return; }
+  const hasKit = L.some(function(l){ return l.slug === KIT_SLUG; });
   const o = BOT.order||{};
   const t = totals(o.gov);
   const fee = t.free ? 0 : (shipFee(o.gov)||0);
@@ -2412,10 +2457,18 @@ function bSubmit(){
   const order = {
     id: orderId(), date: new Date().toISOString(),
     name:o.name, phone:o.phone, gov:o.gov, city:o.city, address:o.addr, notes:'أوردر من مساعد المتجر',
-    items: L.map(function(l){ return {name:l.ar, ml:l.ml, qty:l.qty, price:l.price, total:l.total}; }),
+    items: L.map(function(l){ return {slug:l.slug, name:l.ar, ml:l.ml, qty:l.qty, price:l.price, total:l.total}; }),
     subtotal: t.sub, bundle: t.bundle, coupon: cp?cp.code:'', couponOff: t.couponOff,
     shippingFee: fee, total: t.goods+fee, shipping: t.free?'free':'by_governorate', source:'bot'
   };
+  if(hasKit){
+    try{
+      const kr = await fetch(ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'kitcode', orderId:order.id, phone:o.phone})});
+      const kj = await kr.json();
+      if(kj && kj.code){ order.kitCode = kj.code; }
+    }catch(e){}
+  }
   try{ window.open(waLink(order),'_blank'); }catch(e){}
   try{
     fetch(ORDER_ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,
@@ -2425,7 +2478,9 @@ function bSubmit(){
   try{ localStorage.setItem('kayan2_last', JSON.stringify(order)); }catch(e){}
   Cart.clear();
   BOT.step='done';
-  bSay('تم ✅ رقم أوردرك '+order.id+'\nالإجمالي '+bmoney(order.total)+' دفع عند الاستلام.\nبعتناه على واتساب، وهنأكد معاك قبل الشحن.');
+  bSay('تم ✅ رقم أوردرك '+order.id+'\nالإجمالي '+bmoney(order.total)+' دفع عند الاستلام.'+
+    (order.kitCode? '\n\nكود كشف كيان بتاعك: '+order.kitCode+'\nخصم ١٥٠ ج.م على إزازة ١٠٠ مل، صالح ٦٠ يوم، ومرة واحدة بس.' : '')+
+    '\n\nبعتناه على واتساب، وهنأكد معاك قبل الشحن.');
   bSetChips([{label:'تتبّع أوردر',send:'تتبع'},{label:'عطر تاني',send:'عايز عطر'}]);
 }
 function bHelp(){
@@ -2709,7 +2764,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270108a';
+  var BUILD = '20270109b';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
