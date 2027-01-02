@@ -860,7 +860,7 @@ function vProduct(slug){
   if(!p) return `<div class="wrap page"><p>العطر مش موجود.</p><a class="btn ghost" href="#/" style="max-width:220px">رجوع للمجموعة</a></div>`;
   const first = p.sizes[0];
   const sizes = p.sizes.map((s,i)=>`<button class="sz ${Number(s.ml)===Number(first.ml)?'on':''}" data-ml="${s.ml}" onclick="pickSize(this,${s.ml})">
-      <b>${s.ml} مل</b><small>${money(s.price)}</small></button>`).join('');
+      <b>${p.slug===KIT_SLUG? 'الكيت كامل' : s.ml+' مل'}</b><small>${money(s.price)}</small></button>`).join('');
   const tiers = (p.notes||[]).map(n=>`<div class="tier"><div class="k">${esc(n.k)}</div><div class="v">${esc(n.v)}</div></div>`).join('');
   const chips = (p.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('');
   const paras = (p.desc||'').map(d=>`<p>${esc(d)}</p>`).join('');
@@ -880,14 +880,14 @@ function vProduct(slug){
       <div class="pinfo">
         <span class="lbl">${esc(p.brand)}</span>
         <h1>${esc(p.ar)}</h1>
-        <div class="en">${esc(p.en)}</div>
+        ${p.slug===KIT_SLUG? '' : `<div class="en">${esc(p.en)}</div>`}
         <div style="margin-top:10px"><span class="chip">${catOf(p)}</span></div>
         <div class="price">
           <span class="now" id="pNow">${money(first.price)}</span>
           <s id="pOld" class="${first.compare?'':'hide'}">${first.compare?money(first.compare):''}</s>
           <span class="off ${offPct(first.price,first.compare)?'':'hide'}" id="pOff">${ar(offPct(first.price,first.compare))}٪</span>
         </div>
-        <div style="font-size:10.5px;letter-spacing:.14em;color:var(--muted)" id="pPerMl">سعر المليلتر ${(first.price/first.ml).toFixed(1)} ج.م</div>
+        <div style="font-size:10.5px;letter-spacing:.14em;color:var(--muted)" id="pPerMl">${p.slug===KIT_SLUG? 'الكيت كامل: ٥ عينات × ٣ مل' : 'سعر المليلتر '+(first.price/first.ml).toFixed(1)+' ج.م'}</div>
 
         <span class="lbl" style="margin-top:22px">الحجم</span>
         <div class="sizes" id="sizes">${sizes}</div>
@@ -928,10 +928,10 @@ function vProduct(slug){
     </section>
   </div>
 
-  <div class="buybar">
+  ${p.slug===KIT_SLUG? '' : `<div class="buybar">
     <div class="p" id="barP">${money(first.price)}<small id="barS">${first.ml} مل</small></div>
     <button class="btn" onclick="addP('${p.slug}',0)">أضف للسلة</button>
-  </div>`;
+  </div>`}`;
 }
 function pickSize(btn, ml){
   const p = bySlug(location.hash.split('/p/')[1]); if(!p) return;
@@ -2904,7 +2904,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270113b';
+  var BUILD = '20270114a';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
