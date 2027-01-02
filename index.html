@@ -2023,11 +2023,12 @@ function bReset(){
   BOT.step='idle'; BOT.pick=null; BOT.size=null; BOT.order=null; BOT.results=[]; BOT.shown=0;
   BOT.q={cat:'',budget:0,occ:'',fam:[],brand:'',raw:''};
 }
-function bCard(p){
-  const s = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; })[0];
+function bCard(p, ml){
+  const sizes = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; });
+  const s = (ml && sizes.filter(function(x){ return x.ml===ml; })[0]) || sizes[0];
   return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b>'+(bBrandAr(p)===p.ar?'':'<i>'+esc(bBrandAr(p))+'</i>')+
     '<span>'+ar(s.ml)+' مل · '+bmoney(s.price)+'</span></div>'+
-    '<button type="button" data-act="pick" data-slug="'+esc(p.slug)+'">اختار</button></div>';
+    '<button type="button" data-act="size" data-slug="'+esc(p.slug)+'" data-ml="'+s.ml+'">اختار</button></div>';
 }
 function bShowResults(list, budgetMiss, q){
   BOT.results = list; BOT.shown = Math.min(3, list.length);
@@ -2092,7 +2093,7 @@ function bSize(slug, ml){
   Cart.add(p.slug, s.ml, 1);
   const t = totals();
   bSay(p.ar+' '+ar(s.ml)+' مل — '+bmoney(s.price)+'، ضفته للسلة ✅\nالسلة بقت '+bmoney(t.sub)+' قبل الشحن. نكمّل الأوردر؟');
-  bSetChips([{label:'أيوة كمّل'},{label:'لسه بتفرج'},{label:'السلة'}]);
+  bSetChips([{label:'أيوة كمّل'},{label:'مقاس تاني',send:'__size'},{label:'لسه بتفرج'},{label:'السلة'}]);
   BOT.step = 'confirmAdd';
 }
 function bStartOrder(){
@@ -2189,12 +2190,21 @@ async function bAskAI(text){
     BOT.ai.hist.push({role:'model', text:j.reply});
     bSay(j.reply);
     if(j.picks && j.picks.length){
-      var list = j.picks.map(function(x){ return bySlug(x.slug); }).filter(Boolean);
-      if(list.length){
-        BOT.results = list; BOT.shown = list.length;
-        bPush('bot', list.map(bCard).join(''));
+      var picks = j.picks.map(function(x){ var p = bySlug(x.slug); return p ? {p:p, ml:Number(x.ml)||0} : null; }).filter(Boolean);
+      var bud = (bUnderstand(text).budget) || 0;
+      if(bud){
+        var inb = picks.filter(function(x){
+          var s = (x.p.sizes||[]).filter(function(z){ return z.ml===x.ml; })[0] || (x.p.sizes||[])[0];
+          return s && s.price <= bud*1.1;
+        });
+        if(inb.length) picks = inb;
+      }
+      if(picks.length){
+        BOT.mlmap = {}; picks.forEach(function(x){ BOT.mlmap[x.p.slug] = x.ml; });
+        BOT.results = picks.map(function(x){ return x.p; }); BOT.shown = picks.length;
+        bPush('bot', picks.map(function(x){ return bCard(x.p, x.ml); }).join(''));
         BOT.step = 'choose';
-        bSetChips(j.intent==='order' ? [{label:'أيوه كمّل'},{label:'شوف غيرهم'}] : [{label:'شوف غيرهم'},{label:'السلة'}]);
+        bSetChips(j.intent==='order' ? [{label:'أيوه كمّل'},{label:'شوف غيرهم'},{label:'السلة'}] : [{label:'شوف غيرهم'},{label:'السلة'}]);
       }
     } else if(j.intent==='offtopic' || j.intent==='ask'){
       bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'السلة'}]);
@@ -2205,16 +2215,106 @@ async function bAskAI(text){
   BOT.ai.busy = false;
   if(!ok) bRules(text);
 }
+/* ---------- الموجّه: آلة حالة ثابتة ---------- */
+const BOT_FUNNEL = ['size','confirmAdd','askName','askPhone','askGov','askCity','askCityFree','askAddr','confirmOrder','edit'];
+
+function bNum(v){
+  const d = String(v==null?'':v).replace(/[٠-٩]/g, function(c){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)); }).replace(/[^0-9]/g,'');
+  return d ? Number(d) : 0;
+}
+function bOrdinal(t){
+  const m = {'الاول':1,'اول':1,'التاني':2,'تاني':2,'الثاني':2,'التالت':3,'تالت':3,'الثالث':3,'الرابع':4,'رابع':4};
+  if(m[t]) return m[t];
+  const n = bNum(t);
+  return (n>=1 && n<=4) ? n : 0;
+}
 function bHandle(text){
-  var raw = String(text||'').trim();
-  var toks = bToks(raw), t = toks.join(' ');
-  var deterministic = ['askName','askPhone','askGov','askCity','askCityFree','askAddr','confirmOrder'].indexOf(BOT.step) >= 0;
-  if(!deterministic && BOT.ai.on && BOT.ai.count < BOT.ai.cap && !BOT.ai.busy){ bAskAI(raw); return; }
+  const raw = String(text||'').trim();
+  if(!raw) return;
+  const t = bToks(raw).join(' ');
+
+  if(raw.indexOf('__')===0){ bCmd(raw); return; }
+
+  /* مسار الأوردر: حتمي بالكامل — الموديل مش بيتدخل فيه */
+  if(BOT_FUNNEL.indexOf(BOT.step)>=0){ bRules(raw); return; }
+
+  /* خلص أوردر: أي رسالة جديدة تبدأ من جديد */
+  if(BOT.step==='done'){ BOT.step='idle'; BOT.ai.hist=[]; }
+
+  /* في الاختيار: الأوامر القصيرة حتمية الأول */
+  if(BOT.step==='choose' && bChooseCmd(t)) return;
+
+  /* الباقي: الموديل للفهم والترشيح، والقواعد احتياطي */
+  if(BOT.ai.on && BOT.ai.count < BOT.ai.cap && !BOT.ai.busy){ bAskAI(raw); return; }
   bRules(text);
+}
+
+function bCmd(cmd){
+  const parts = String(cmd||'').split(':');
+  if(parts[0]==='__edit'){ bEditStart(parts[1]); return; }
+  if(cmd==='__back'){ bSummary(); return; }
+  if(cmd==='__size'){ if(BOT.pick) bPick(BOT.pick.slug); return; }
+  if(cmd==='__track'){ bClose(); go('#/track'); return; }
+  if(cmd==='__cart'){ bClose(); go('#/cart'); return; }
+  bRules(String(cmd).replace(/^__/,''));
+}
+
+function bChooseCmd(t){
+  const list = BOT.results || [];
+  const ord = bOrdinal(t);
+  if(ord && list[ord-1]){ bPick(list[ord-1].slug); return true; }
+  if(/كمل|اطلب|اشتري/.test(t)){
+    if(Cart.count()>0){ bStartOrder(); return true; }
+    if(list[0]){ bSize(list[0].slug, (BOT.mlmap && BOT.mlmap[list[0].slug]) || 0); return true; }
+  }
+  if(/غالي|غاليه|غالية|مش عاجبني|مش حلوه|مش عاجب|ارخص/.test(t)){ bCheaper(); return true; }
+  if(/اللي بعده|بعده|حاجه تانيه|حاجه تانية|وريني كمان|كمان|غيرهم|غير|وريني|تاني/.test(t)){ bMore(); return true; }
+  if(/^تمام$|^ماشي$|^اوك$|^اوكي$/.test(t)){ bSay('دوس «اختار» على اللي عجبك، أو قولّي «الأول» أو «التاني».'); return true; }
+  return false;
+}
+
+function bEditMenu(){
+  BOT.step='confirmOrder';
+  bSay('تحب تعدّل إيه؟');
+  bSetChips([{label:'الاسم',send:'__edit:name'},{label:'الموبايل',send:'__edit:phone'},
+    {label:'المحافظة',send:'__edit:gov'},{label:'المدينة',send:'__edit:city'},
+    {label:'العنوان',send:'__edit:addr'},{label:'رجوع للملخص',send:'__back'}]);
+}
+function bEditStart(field){
+  BOT.editing = field; BOT.step = 'edit';
+  const q = {name:'الاسم الجديد؟', phone:'رقم الموبايل الجديد؟', gov:'المحافظة الجديدة؟', city:'المدينة أو المنطقة؟', addr:'العنوان الجديد؟'}[field] || 'القيمة الجديدة؟';
+  bSay(q);
+  bSetChips(field==='gov' ? [{label:'رجوع للملخص',send:'__back'}] : []);
 }
 function bRules(text){
   const raw = String(text||'').trim();
   const toks = bToks(raw), t = toks.join(' ');
+
+  /* اختيار المقاس */
+  if(BOT.step==='size'){
+    const p = BOT.pick;
+    if(!p){ BOT.step='idle'; bGreet(); return; }
+    if(/الغاء|إلغاء|بلاش/.test(t)){ BOT.step='choose'; bSay('تمام، نكمّل اختيار؟'); return; }
+    if(/مقاس تاني|غير المقاس|المقاسات/.test(t)){ bPick(p.slug); return; }
+    const sizes = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; });
+    const n = bNum(raw);
+    let s = sizes.filter(function(x){ return x.ml===n; })[0];
+    if(!s){ const ord = bOrdinal(t); if(ord && sizes[ord-1]) s = sizes[ord-1]; }
+    if(s){ bSize(p.slug, s.ml); return; }
+    bSay('اختار المقاس من الأزرار فوق 👆');
+    return;
+  }
+
+  /* تعديل خانة واحدة من الملخص */
+  if(BOT.step==='edit'){
+    const f = BOT.editing;
+    if(f==='name'){ if(raw.length<3){ bSay('اكتب الاسم بالكامل.'); return; } BOT.order.name=raw.slice(0,60); bSummary(); return; }
+    if(f==='phone'){ const ph=raw.replace(/[^0-9]/g,'').replace(/^20/,'0'); if(!/^01[0125][0-9]{8}$/.test(ph)){ bSay('الرقم لازم ١١ رقم ويبدأ بـ ٠١ — زي ٠١٠١٢٣٤٥٦٧٨.'); return; } BOT.order.phone=ph; bSummary(); return; }
+    if(f==='gov'){ const g=GOVS.filter(function(x){ return bNorm(x)===bNorm(raw) || bNorm(x).indexOf(bNorm(raw))>=0; })[0]; if(!g){ bSay('اختار المحافظة من القايمة.'); return; } BOT.order.gov=g; bSummary(); return; }
+    if(f==='city'){ if(raw.length<2){ bSay('اكتب اسم المدينة أو المنطقة.'); return; } BOT.order.city=raw.slice(0,40); bSummary(); return; }
+    if(f==='addr'){ if(raw.length<8){ bSay('العنوان محتاج تفاصيل أكتر — الشارع والعمارة والدور.'); return; } BOT.order.addr=raw.slice(0,160); bSummary(); return; }
+    bSummary(); return;
+  }
 
   /* خطوات جمع بيانات الأوردر */
   if(BOT.step==='askName'){
@@ -2246,7 +2346,7 @@ function bRules(text){
   }
   if(BOT.step==='confirmOrder'){
     if(/اكد|أكد|تاكيد|تأكيد|تمام|ايوة|ايوه|موافق/.test(t)){ bSubmit(); return; }
-    if(/تعديل|اعدل|أعدل/.test(t)){ bStartOrder(); return; }
+    if(/تعديل|اعدل|أعدل/.test(t)){ bEditMenu(); return; }
     if(/الغاء|إلغاء|بلاش|^لا$|^لأ$/.test(t)){ BOT.step='idle'; bSay('تمام، لغيت الأوردر.'); bSetChips([{label:'عطر تاني',send:'عايز عطر'}]); return; }
   }
 
@@ -2278,7 +2378,10 @@ function bRules(text){
   /* موافقة على المتابعة */
   if(BOT.step==='confirmAdd'){
     if(/لسه|بفرج|مش دلوقتي|بعدين|^لا$|^لأ$/.test(t)){ bSay('تمام، لو احتجت حاجة أنا هنا.'); bSetChips([{label:'وريني عطور تانية',send:'وريني المتاح'},{label:'السلة'}]); BOT.step='idle'; return; }
-    if(/كمل|ايوه|ايوة|تمام|موافق|يلا|اكد|ماشي|اوك/.test(t) && Cart.count()>0){ bStartOrder(); return; }
+    if(/كمل|ايوه|ايوة|تمام|موافق|يلا|اكد|ماشي|اوك|اطلب/.test(t) && Cart.count()>0){ bStartOrder(); return; }
+    bSay('نكمّل الأوردر؟');
+    bSetChips([{label:'أيوة كمّل'},{label:'لسه بتفرج'},{label:'السلة'}]);
+    return;
   }
   if(BOT.step==='choose'){
     if(/اللي بعده|بعده|حاجه تانيه|حاجه تانية|تاني/.test(t)){ bMore(); return; }
@@ -2335,7 +2438,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270103a';
+  var BUILD = '20270104a';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
