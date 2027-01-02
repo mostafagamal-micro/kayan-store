@@ -814,7 +814,7 @@ function vHome(){
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       </a>
     </div>
-    <a class="kitstrip" href="#/p/kayan-discovery">${KIT_NAME} · ٥ عينات بـ١٥٠ ج.م <b>اطلب الكشف ←</b></a>
+    <a class="kitstrip" href="#/p/kayan-discovery">${KIT_NAME} · 5 عينات بـ150 ج.م <b>اطلب الكشف ←</b></a>
     <span class="scroll">SCROLL</span>
   </section>
 
@@ -823,7 +823,7 @@ function vHome(){
   <section class="kitb wrap rv">
     <span class="lbl">${KIT_NAME}</span>
     <h2>مش عارف تختار؟<br>جرّب قبل ما تشتري</h2>
-    <p>${KIT_NAME} — ٥ عينات ٣ مل بـ١٥٠ ج.م.<br>والـ١٥٠ دول خصم على إزازة ١٠٠ مل.</p>
+    <p>${KIT_NAME} — 5 عينات × 3 مل بـ150 ج.م.<br>والـ150 دول خصم على إزازة 100 مل.</p>
     <a class="btn gold" href="#/p/kayan-discovery">اطلب الكشف</a>
   </section>
 
@@ -887,7 +887,7 @@ function vProduct(slug){
           <s id="pOld" class="${first.compare?'':'hide'}">${first.compare?money(first.compare):''}</s>
           <span class="off ${offPct(first.price,first.compare)?'':'hide'}" id="pOff">${ar(offPct(first.price,first.compare))}٪</span>
         </div>
-        <div style="font-size:10.5px;letter-spacing:.14em;color:var(--muted)" id="pPerMl">${p.slug===KIT_SLUG? 'الكيت كامل: ٥ عينات × ٣ مل' : 'سعر المليلتر '+(first.price/first.ml).toFixed(1)+' ج.م'}</div>
+        <div style="font-size:10.5px;letter-spacing:.14em;color:var(--muted)" id="pPerMl">${p.slug===KIT_SLUG? '5 عينات × 3 مل' : 'سعر المليلتر '+(first.price/first.ml).toFixed(1)+' ج.م'}</div>
 
         <span class="lbl" style="margin-top:22px">الحجم</span>
         <div class="sizes" id="sizes">${sizes}</div>
@@ -906,7 +906,6 @@ function vProduct(slug){
           <button class="btn" onclick="addP('${p.slug}',0)">أضف للسلة</button>
           <button class="btn gold" style="margin-top:9px" onclick="addP('${p.slug}',1)">اشتري الآن</button>
         </div>
-        ${p.slug===KIT_SLUG? `<div class="kitnote">الكود بيوصلك مع العلبة، وبيتحسبلك خصم ١٥٠ ج.م على إزازة ١٠٠ مل.</div>` : ''}
 
         ${tiers?`<div class="notes"><span class="lbl">هرم النوتات</span><div class="pyr">${tiers}</div>${chips?`<div class="chips">${chips}</div>`:''}</div>`:''}
 
@@ -916,8 +915,8 @@ function vProduct(slug){
 
         <div class="notes" style="font-size:12px;color:var(--muted);line-height:2.1">
           <b style="color:var(--ink)">الدفع عند الاستلام.</b> تستلم وتدفع للمندوب.<br>
-          <b style="color:var(--ink)">الشحن:</b> من ٦٥ ج.م حسب المحافظة، ومجاني للطلبات فوق ${FREE_OVER} ج.م.<br>
-          <b style="color:var(--ink)">الاستبدال:</b> خلال ٣ أيام لو العبوة مقفولة.
+          <b style="color:var(--ink)">الشحن:</b> من 65 ج.م حسب المحافظة، ومجاني للطلبات فوق ${FREE_OVER} ج.م.<br>
+          <b style="color:var(--ink)">الاستبدال:</b> خلال 3 أيام لو العبوة مقفولة.
         </div>
       </div>
     </div>
@@ -2526,7 +2525,7 @@ async function bSubmit(){
   Cart.clear();
   BOT.step='done';
   bSay('تم ✅ رقم أوردرك '+order.id+'\nالإجمالي '+bmoney(order.total)+' دفع عند الاستلام.'+
-    (order.kitCode? '\n\nكود '+KIT_NAME+' بتاعك: '+order.kitCode+'\nخصم ١٥٠ ج.م على إزازة ١٠٠ مل، صالح ٦٠ يوم، ومرة واحدة بس.' : '')+
+    (order.kitCode? '\n\nكود '+KIT_NAME+' بتاعك: '+order.kitCode+'\nخصم 150 ج.م على إزازة 100 مل، صالح 60 يوم، ومرة واحدة بس.' : '')+
     '\n\nبعتناه على واتساب، وهنأكد معاك قبل الشحن.');
   bSetChips([{label:'تتبّع أوردر',send:'تتبع'},{label:'عطر تاني',send:'عايز عطر'}]);
 }
@@ -2904,7 +2903,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270114a';
+  var BUILD = '20270114b';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
