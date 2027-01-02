@@ -2343,6 +2343,7 @@ function sayFetch(cb){
       const raw = j || {};
       const norm = {};
       Object.keys(raw).forEach(function(k){
+        if(k.indexOf('__') === 0){ norm[k] = raw[k]; return; }
         const n = sayNorm(k);
         if(n && n.length > 1 && !norm[n]) norm[n] = raw[k];
       });
@@ -2430,13 +2431,25 @@ function sayPlay(parts){
   next();
 }
 
+function sayKey(raw){
+  const t = String(raw||'');
+  if(t.indexOf('ضفته للسلة') >= 0){
+    for(let i = 0; i < (PRODUCTS||[]).length; i++){
+      const p = PRODUCTS[i];
+      if(p && p.ar && t.indexOf(p.ar) >= 0) return '__added__' + p.slug;
+    }
+  }
+  if(t.indexOf('رقم أوردرك') >= 0) return sayNorm('تم ✅ رقم أوردرك');
+  const n = sayNorm(t);
+  return (SAY.data && SAY.data[n]) ? n : '';
+}
 function bSpeak(text){
   const raw = bStrip(text);
   if(!raw) return;
   if(!SAY.data) toast('بنجهّز الصوت…');
   sayFetch(function(){
-    const plan = sayPlan(raw);
-    if(plan.parts.length && plan.cov >= 0.5){ sayStop(); sayPlay(plan.parts); return; }
+    const k = sayKey(raw);
+    if(k){ sayStop(); sayPlay([k]); return; }
     if(bTtsVoice()){ bSpeakDevice(raw); return; }
     toast('الرد ده مش متاح صوت');
   });
@@ -3073,7 +3086,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270114j';
+  var BUILD = '20270114k';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
