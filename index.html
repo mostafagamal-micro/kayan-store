@@ -358,6 +358,16 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 .kitb .btn{display:inline-block;background:var(--gold);color:#12100E;padding:14px 34px;font-size:12px;letter-spacing:.14em;border:none}
 .kitstrip{position:absolute;bottom:54px;left:16px;right:16px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid rgba(216,180,114,.65);background:rgba(18,16,14,.55);backdrop-filter:blur(8px);color:#F6F1E7;font-size:11.5px;letter-spacing:.02em}
 .kitstrip b{color:#D8B472;font-weight:600;white-space:nowrap}
+.kitpref{margin-top:18px;padding:12px;border:1px solid var(--line);background:#fff}
+.kitpref .lbl{display:block;font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
+.kitpref .chips{display:flex;gap:8px}
+.kitpref .chips button{flex:1;padding:10px 6px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px}
+.kitpref .chips button.on{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.kitpref .fams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kitpref .fam{display:flex;align-items:center;gap:7px;border:1px solid var(--line);padding:10px;font-size:12px;background:#fff;cursor:pointer}
+.kitpref .fam.on{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.kitpref .fam input{accent-color:currentColor;margin:0}
+.kitpref .famnote{width:100%;margin-top:9px;border:1px solid var(--line);padding:10px 11px;font-family:inherit;font-size:12.5px}
 .kitnote{font-size:12px;line-height:1.8;color:#6f665c;margin-top:12px;padding:10px 12px;border:1px dashed var(--gold);background:#FBF7EF}
 .adm .oa select{padding:9px 8px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;border-radius:2px;width:100%}
 .adm .oa .mini{text-align:center;text-decoration:none;color:var(--ink)}
@@ -480,6 +490,13 @@ const BUNDLE_QTY = 2;        /* اشتري ٢ ووفّر */
 const BUNDLE_PCT = 10;
 const PROMO = { code: "KAYAN10", pct: 10 };
 const KIT_SLUG = 'kayan-discovery';
+const KIT_NAME = 'شمّها الأول';
+const KIT_FAMS = ['عود وخشبي','مسك وبودري','حلو وفانيليا','فواكه وحمضي','فلورال وورد','فريش ومنعش'];
+function kitFamsGet(){ try{ return JSON.parse(localStorage.getItem('kayan2_kitfams')||'[]'); }catch(e){ return []; } }
+function kitFamsSet(a){ try{ localStorage.setItem('kayan2_kitfams', JSON.stringify(a)); }catch(e){} }
+function kitFamToggle(v){ const a = kitFamsGet(); const i = a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); kitFamsSet(a); render(); }
+function kitNoteGet(){ try{ return localStorage.getItem('kayan2_kitnote')||''; }catch(e){ return ''; } }
+function kitNoteSet(v){ try{ localStorage.setItem('kayan2_kitnote', v); }catch(e){} }
 const GOVS = ["الإسكندرية","القاهرة","الجيزة","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
 
 const $ = s => document.querySelector(s);
@@ -789,16 +806,16 @@ function vHome(){
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       </a>
     </div>
-    <a class="kitstrip" href="#/p/kayan-discovery">كشف كيان · ٥ عينات بـ١٥٠ ج.م <b>اطلب الكشف ←</b></a>
+    <a class="kitstrip" href="#/p/kayan-discovery">${KIT_NAME} · ٥ عينات بـ١٥٠ ج.م <b>اطلب الكشف ←</b></a>
     <span class="scroll">SCROLL</span>
   </section>
 
   <div class="mq"><div>${'<span>الدفع عند الاستلام</span><span>شحن مجاني فوق ٢٠٠٠ ج.م</span><span>أصلي ١٠٠٪</span><span>مجموعة مختارة</span>'.repeat(3)}</div></div>
 
   <section class="kitb wrap rv">
-    <span class="lbl">كشف كيان</span>
+    <span class="lbl">${KIT_NAME}</span>
     <h2>مش عارف تختار؟<br>جرّب قبل ما تشتري</h2>
-    <p>كشف كيان — ٥ عينات ٣ مل بـ١٥٠ ج.م.<br>سعر الكشف بيرجعلك كله خصم على إزازة ١٠٠ مل.</p>
+    <p>${KIT_NAME} — ٥ عينات ٣ مل بـ١٥٠ ج.م.<br>والـ١٥٠ دول خصم على إزازة ١٠٠ مل.</p>
     <a class="btn gold" href="#/p/kayan-discovery">اطلب الكشف</a>
   </section>
 
@@ -867,6 +884,13 @@ function vProduct(slug){
         <span class="lbl" style="margin-top:22px">الحجم</span>
         <div class="sizes" id="sizes">${sizes}</div>
 
+        ${p.slug===KIT_SLUG? `<div class="kitpref">
+          <span class="lbl">ذوقك إيه؟ (اختار واحدة على الأقل)</span>
+          <div class="fams">
+            ${KIT_FAMS.map(function(v){ return `<label class="fam ${kitFamsGet().indexOf(v)>=0?'on':''}"><input type="checkbox" ${kitFamsGet().indexOf(v)>=0?'checked':''} onchange="kitFamToggle('${v}')"><span>${v}</span></label>`; }).join('')}
+          </div>
+          <input class="famnote" placeholder="اكتب أي حاجة بتحبها (اختياري)" value="${esc(kitNoteGet())}" oninput="kitNoteSet(this.value)">
+        </div>` : ''}
         <div class="pactions" style="margin-top:22px">
           <div class="qty" style="margin-bottom:12px">
             <button onclick="qStep(-1)" aria-label="أقل">−</button><span id="qv">1</span><button onclick="qStep(1)" aria-label="أكتر">+</button>
@@ -874,7 +898,7 @@ function vProduct(slug){
           <button class="btn" onclick="addP('${p.slug}',0)">أضف للسلة</button>
           <button class="btn gold" style="margin-top:9px" onclick="addP('${p.slug}',1)">اشتري الآن</button>
         </div>
-        ${p.slug===KIT_SLUG? `<div class="kitnote">الكود بيوصلك مع الكشف، وبيرجّعلك الـ١٥٠ كاش على إزازة ١٠٠ مل.</div>` : ''}
+        ${p.slug===KIT_SLUG? `<div class="kitnote">الكود بيوصلك مع العلبة، وبيتحسبلك خصم ١٥٠ ج.م على إزازة ١٠٠ مل.</div>` : ''}
 
         ${tiers?`<div class="notes"><span class="lbl">هرم النوتات</span><div class="pyr">${tiers}</div>${chips?`<div class="chips">${chips}</div>`:''}</div>`:''}
 
@@ -916,6 +940,7 @@ function pickSize(btn, ml){
 function qStep(d){ curQty = Math.max(1, Math.min(20, curQty+d)); const e=$('#qv'); if(e) e.textContent = curQty; }
 function addP(slug, buy){
   const p = bySlug(slug);
+  if(p.slug===KIT_SLUG && !kitFamsGet().length){ toast('اختار ذوقك الأول (على الأقل واحدة)'); return; }
   const def = p.sizes[0];
   Cart.add(slug, curMl || def.ml, curQty);
   curQty = 1;
@@ -1369,6 +1394,10 @@ function admCard(o){
       <div><em>العنوان</em>${esc(o.gov)}${o.city? ' — '+esc(o.city):''} · ${esc(o.address||'—')}</div>
       <div><em>المنتجات</em>${esc(o.items||'—')} <span style="color:var(--muted)">(${ar(o.qty||0)} قطعة)</span></div>
       ${o.coupon? `<div><em>الخصم</em>${esc(o.coupon)} — ${money(o.couponOff||0)}</div>`:''}
+      ${o.kitCode? `<div><em>كود ${KIT_NAME}</em><b style="letter-spacing:.1em">${esc(o.kitCode)}</b></div>`:''}
+      ${o.kitFams? `<div><em>ذوقه</em>${esc(o.kitFams)}</div>`:''}
+      ${o.kitNote? `<div><em>ملاحظته</em>${esc(o.kitNote)}</div>`:''}
+      ${(o.kitRecs&&o.kitRecs.length)? `<div><em>توصية البوت</em><span style="display:block;margin-top:2px">${o.kitRecs.map(function(r,i){ return ar(i+1)+') '+esc(r.ar)+' — '+esc(r.why||''); }).join('<br>')}</span></div>`:''}
       ${o.notes? `<div><em>ملاحظات الزبون</em>${esc(o.notes)}</div>`:''}
       ${o.adminNote? `<div><em>ملاحظتك</em>${esc(o.adminNote)}</div>`:''}
       ${hist.length? `<div><em>السجل</em>${hist.map(function(h){ const d=new Date(h.t); return esc(h.s)+' · '+admDate(h.t)+' '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }).join(' ← ')}</div>`:''}
@@ -1615,7 +1644,7 @@ function vAdminCoupons(){
   }).join('');
   return admShell(`
     ${ADM.kits? `<div class="todoBox" style="margin-bottom:14px">
-      <div class="todoHd"><b>كشف كيان</b><span>${ar(ADM.kits.total)} كشف</span></div>
+      <div class="todoHd"><b>${KIT_NAME}</b><span>${ar(ADM.kits.total)} علبة</span></div>
       <div class="kpis" style="margin:0">
         <div><b>${ar(ADM.kits.total)}</b><span>كشف اتباع</span></div>
         <div><b style="color:#1f7a45">${ar(ADM.kits.used)}</b><span>كود اتستخدم</span></div>
@@ -1725,7 +1754,11 @@ function waText(o){
   if(o.bundle) t+='\nخصم اشتري ٢: -'+o.bundle+' ج.م';
   if(o.coupon) t+='\nخصم '+o.coupon+': -'+o.couponOff+' ج.م';
   t+='\nالشحن: '+(o.shippingFee?o.shippingFee+' ج.م':'مجاني');
-  if(o.kitCode) t+='\n\nكود كشف كيان بتاعك: '+o.kitCode+'\nالكود ده خصم ١٥٠ ج.م على إزازة ١٠٠ مل، صالح ٦٠ يوم، ومرة واحدة بس.';
+  if(o.kitRecs && o.kitRecs.length) t='أوردر #'+o.id+' — ابعت له: '+o.kitRecs.map(function(r){ return r.ar; }).join('، ')+'\n\n'+t;
+  if(o.kitFams && o.kitFams.length) t+='\nذوقك: '+o.kitFams.join('، ');
+  if(o.kitNote) t+='\nملاحظتك: '+o.kitNote;
+  if(o.kitRecs && o.kitRecs.length){ t+='\n\nتوصية العلبة:\n'; o.kitRecs.forEach(function(r,i){ t+=ar(i+1)+') '+r.ar+' — '+r.why+'\n'; }); }
+  if(o.kitCode) t+='\n\nكود '+KIT_NAME+' بتاعك: '+o.kitCode+'\nالكود ده خصم ١٥٠ ج.م على إزازة ١٠٠ مل، صالح ٦٠ يوم، ومرة واحدة بس.';
   t+='\nالإجمالي: '+o.total+' ج.م';
   if(o.notes) t+='\nملاحظات: '+o.notes;
   return t;
@@ -1747,6 +1780,7 @@ async function submitOrder(e){
     subtotal:t.sub, bundle:t.bundle, coupon: cp?cp.code:'', couponOff: t.couponOff,
     shippingFee:fee, total:t.goods+fee, shipping: t.free?'free':'by_governorate', source:'web' };
   o.items = L.map(function(l){ return {slug:l.slug, name:l.ar+' ('+l.en+')', ml:l.ml, qty:l.qty, price:l.price, total:l.total}; });
+  if(hasKit){ o.kitFams = kitFamsGet(); o.kitNote = kitNoteGet(); }
   const lastSub = (()=>{ try{ return JSON.parse(localStorage.getItem('kayan2_lastsub')||'null'); }catch(err){ return null; } })();
   if(lastSub && lastSub.phone === f.phone && (Date.now() - Number(lastSub.ts||0)) < 60000){
     const ce = $('#coErr');
@@ -2453,6 +2487,7 @@ async function bSubmit(){
   const L = Cart.lines();
   if(!L.length){ bSay('السلة فاضية — نختار عطر الأول؟'); BOT.step='idle'; return; }
   const hasKit = L.some(function(l){ return l.slug === KIT_SLUG; });
+  if(hasKit && !BOT.kitRecs){ kitStartQA(); return; }
   const o = BOT.order||{};
   const t = totals(o.gov);
   const fee = t.free ? 0 : (shipFee(o.gov)||0);
@@ -2461,7 +2496,7 @@ async function bSubmit(){
     id: orderId(), date: new Date().toISOString(),
     name:o.name, phone:o.phone, gov:o.gov, city:o.city, address:o.addr, notes:'أوردر من مساعد المتجر',
     items: L.map(function(l){ return {slug:l.slug, name:l.ar, ml:l.ml, qty:l.qty, price:l.price, total:l.total}; }),
-    subtotal: t.sub, bundle: t.bundle, coupon: cp?cp.code:'', couponOff: t.couponOff,
+    subtotal: t.sub, bundle: t.bundle, coupon: cp?cp.code:'', couponOff: t.couponOff, kitFams: hasKit? kitFamsGet() : [], kitNote: hasKit? kitNoteGet() : '', kitRecs: hasKit? (BOT.kitRecs||[]) : [],
     shippingFee: fee, total: t.goods+fee, shipping: t.free?'free':'by_governorate', source:'bot'
   };
   if(hasKit){
@@ -2482,7 +2517,7 @@ async function bSubmit(){
   Cart.clear();
   BOT.step='done';
   bSay('تم ✅ رقم أوردرك '+order.id+'\nالإجمالي '+bmoney(order.total)+' دفع عند الاستلام.'+
-    (order.kitCode? '\n\nكود كشف كيان بتاعك: '+order.kitCode+'\nخصم ١٥٠ ج.م على إزازة ١٠٠ مل، صالح ٦٠ يوم، ومرة واحدة بس.' : '')+
+    (order.kitCode? '\n\nكود '+KIT_NAME+' بتاعك: '+order.kitCode+'\nخصم ١٥٠ ج.م على إزازة ١٠٠ مل، صالح ٦٠ يوم، ومرة واحدة بس.' : '')+
     '\n\nبعتناه على واتساب، وهنأكد معاك قبل الشحن.');
   bSetChips([{label:'تتبّع أوردر',send:'تتبع'},{label:'عطر تاني',send:'عايز عطر'}]);
 }
@@ -2615,9 +2650,102 @@ function bEditStart(field){
   bSay(q);
   bSetChips(field==='gov' ? [{label:'رجوع للملخص',send:'__back'}] : []);
 }
+/* ---------- شمّها الأول: أسئلة الذوق + توصية للمالك ---------- */
+const KIT_Q = [
+  {k:'عود وخشبي', q:'بتحب العود والخشبي؟ (أيوة / لأ)'},
+  {k:'حلو وفانيليا', q:'بتحب الحلو والفانيليا؟ (أيوة / لأ)'},
+  {k:'فريش ومنعش', q:'بتحب الفريش والحمضي؟ (أيوة / لأ)'},
+  {k:'فلورال وورد', q:'بتحب الفلورال والورد؟ (أيوة / لأ)'},
+  {k:'', q:'هتستخدمه فين أكتر: شغل، خروج، ولا سهرة؟'}
+];
+const KIT_NOTES = {
+  'عود وخشبي':['عود','خشب','بخور','صندل','باتشولي','عنبر'],
+  'حلو وفانيليا':['فانيليا','حلو','كراميل','سكر','برالين','تونكا','عسل'],
+  'فريش ومنعش':['حمضي','برغموت','ليمون','منعش','بحري','نعناع','مائي','جريب فروت'],
+  'فلورال وورد':['ورد','ياسمين','فلورال','زهر','فُل','بنفسج'],
+  'مسك وبودري':['مسك','بودرة','بودري','مسك أبيض']
+};
+function kitStartQA(){
+  BOT.kitqa = { i:0, fams:[], occ:'' };
+  BOT.step = 'kitq';
+  bSay(KIT_Q[0].q);
+  bSetChips([{label:'أيوة'},{label:'لأ'}]);
+}
+function kitNextQ(){
+  const qa = BOT.kitqa || { i:0, fams:[], occ:'' };
+  qa.i++;
+  if(qa.i >= KIT_Q.length){ kitFinishQA(); return; }
+  BOT.step = 'kitq';
+  bSay(KIT_Q[qa.i].q);
+  bSetChips(qa.i===KIT_Q.length-1 ? [{label:'شغل'},{label:'خروج'},{label:'سهرة'}] : [{label:'أيوة'},{label:'لأ'}]);
+}
+function kitRecommend(fams, occ){
+  const score = PRODUCTS.map(function(p){
+    const d = String(p.desc||'') + ' ' + (p.cat||'');
+    let s = 0, hits = [];
+    fams.forEach(function(f){
+      (KIT_NOTES[f]||[]).forEach(function(w){ if(d.indexOf(w)>=0){ s += 2; if(hits.indexOf(w)<0) hits.push(w); } });
+    });
+    if(occ==='شغل' && /حمضي|نظيف|خفيف|مسك|شاي|برغموت/.test(d)) s += 2;
+    if(occ==='سهرة' && /عود|عنبر|بخور|فانيليا|توابل/.test(d)) s += 2;
+    if(occ==='خروج' && /فواكه|زهري|ورد|مسك/.test(d)) s += 2;
+    return {p:p, s:s, hits:hits.slice(0,3)};
+  }).filter(function(x){ return x.s > 0; }).sort(function(a,b){ return b.s-a.s; });
+  const top = score.slice(0,5);
+  if(top.length < 5){
+    PRODUCTS.forEach(function(p){ if(top.length>=5) return; if(top.some(function(x){return x.p.slug===p.slug;})) return; top.push({p:p, s:0, hits:[]}); });
+  }
+  return top.slice(0,5).map(function(x){
+    const why = x.hits.length ? ('فيه '+x.hits.join(' و')) : 'من عطورنا المحبوبة';
+    return {slug:x.p.slug, ar:x.p.ar, why:why};
+  });
+}
+function kitFinishQA(){
+  const qa = BOT.kitqa || {fams:[], occ:''};
+  if(qa.fams.length) kitFamsSet(qa.fams);
+  const recs = kitRecommend(qa.fams, qa.occ);
+  BOT.kitRecs = recs;
+  const lines = recs.map(function(r,i){ return ar(i+1)+') '+r.ar+' — '+r.why; }).join('\n');
+  bSay('تمام 👌 خلاصة التوصية لعلبة «'+KIT_NAME+'»:\n'+lines+'\n\nهحفظها مع أوردرك وهتبعت للمالك عشان يجهّز العلبة.');
+  bSubmit();
+}
 function bRules(text){
   const raw = String(text||'').trim();
   const toks = bToks(raw), t = toks.join(' ');
+
+  /* أسئلة ذوق شمّها الأول */
+  if(BOT.step==='kitq'){
+    const qa = BOT.kitqa || { i:0, fams:[], occ:'' };
+    const q = KIT_Q[qa.i] || KIT_Q[0];
+    if(q.k){
+      if(/ايوه|أيوه|ايوة|اه|طبعا|بموت|بحب|yes|تمام|اكيد/.test(t)){ if(qa.fams.indexOf(q.k)<0) qa.fams.push(q.k); }
+      else if(/لأ|لا|مش|مبحبش|no|بلاش/.test(t)){ }
+      else if(/عادي|مش متأكد|مش عارف/.test(t)){ }
+    } else {
+      if(/شغل|مكتب/.test(t)) qa.occ='شغل';
+      else if(/سهرة|سهرات|ليل/.test(t)) qa.occ='سهرة';
+      else if(/خروج|قهوة|اصحاب|أصحاب|خروجة/.test(t)) qa.occ='خروج';
+    }
+    BOT.kitqa = qa;
+    kitNextQ();
+    return;
+  }
+
+  /* ذوق كشف كيان */
+  if(BOT.step==='kitpref'){
+    const picked = [];
+    if(/عود|خشب/.test(t)) picked.push('عود وخشبي');
+    if(/مسك|بودر/.test(t)) picked.push('مسك وبودري');
+    if(/حلو|فانيليا|سكر/.test(t)) picked.push('حلو وفانيليا');
+    if(/فواكه|حمض|فاكه/.test(t)) picked.push('فواكه وحمضي');
+    if(/فلورال|ورد|زهري|زهر/.test(t)) picked.push('فلورال وورد');
+    if(/فريش|منعش|خفيف|بحري/.test(t)) picked.push('فريش ومنعش');
+    if(!picked.length){ bSay('مفهمتش الذوق — قولّي: عود، مسك، حلو، فواكه، فلورال، ولا فريش؟'); return; }
+    kitFamsSet(picked);
+    if(raw.length > 12){ kitNoteSet(raw.slice(0,120)); }
+    bSay('تمام، '+picked.join('، ')+'.');
+    bSubmit(); return;
+  }
 
   /* اختيار المقاس */
   if(BOT.step==='size'){
@@ -2767,7 +2895,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270109c';
+  var BUILD = '20270112a';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
