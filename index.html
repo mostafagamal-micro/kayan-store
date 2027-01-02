@@ -1399,63 +1399,6 @@ function vAdminOrders(){
     </div>
     <div id="ordbox">${ADM.oloaded? vAdminOrderRows(list) : '<p class="sub">بيحمّل الأوردرات…</p>'}</div>`);
 }
-function vAdminOrderRows(){
-  const q = String(ADM.q||'').trim().replace(/[^0-9A-Za-z\u0600-\u06FF]/g,'').toLowerCase();
-  let list = ADM.orders || [];
-  if(q){
-    list = list.filter(o=>{
-      const id = String(o.id||'').replace(/[^0-9A-Za-z\u0600-\u06FF]/g,'').toLowerCase();
-      const ph = String(o.phone||'').replace(/[^0-9]/g,'');
-      return id.indexOf(q)>=0 || ph.indexOf(q.replace(/[^0-9]/g,''))>=0 || String(o.name||'').toLowerCase().indexOf(q)>=0;
-    });
-  }
-  if(!list.length) return `<p class="sub" style="margin:0">مفيش أوردرات ${q?'بالرقم ده':''} لسه.</p>`;
-  return list.map(o=>{
-    const ph = admPhone(o.phone);
-    const st = OST.indexOf(o.status)>=0 ? o.status : 'جديد';
-    return `<div class="ord">
-      <div class="oh">
-        <div><b>${esc(o.id)}</b><span>${esc(admDate(o.date))}</span></div>
-        <div class="ot">${money(o.total)}</div>
-      </div>
-      <div class="ol">
-        <div><em>الاسم</em>${esc(o.name)}</div>
-        <div><em>الموبايل</em>${esc(o.phone)}</div>
-        <div><em>المحافظة</em>${esc(o.gov)}${o.city? ' — '+esc(o.city):''}</div>
-        <div><em>العنوان</em>${esc(o.address||'—')}</div>
-        <div><em>المنتجات</em>${esc(o.items||'—')} <span style="color:var(--muted)">(${o.qty} قطعة)</span></div>
-        ${o.notes? `<div><em>ملاحظات</em>${esc(o.notes)}</div>`:''}
-      </div>
-      <div class="oa">
-        <select onchange="admStatus('${esc(o.id)}', this.value)" aria-label="حالة الأوردر">
-          ${OST.map(s=>`<option value="${s}" ${s===st?'selected':''}>${s}</option>`).join('')}
-        </select>
-        <a class="mini" href="tel:+${ph}">اتصال</a>
-        <a class="mini" href="https://wa.me/${ph}" target="_blank" rel="noopener">واتساب</a>
-      </div>
-    </div>`;
-  }).join('');
-}
-function vAdminOrders(){
-  const all = ADM.orders || [];
-  const today = admToday(new Date().toISOString());
-  const news = all.filter(o=>String(o.status||'جديد')==='جديد').length;
-  const todayTotal = all.filter(o=>admToday(o.date)===today && String(o.status)!=='ملغي')
-                        .reduce((a,o)=>a+(Number(o.total)||0),0);
-  const todayCount = all.filter(o=>admToday(o.date)===today).length;
-  return admShell(`
-    ${ADM.msg? `<div class="msg ${ADM.msg.t}">${esc(ADM.msg.s)}</div>` : ''}
-    <div class="stats">
-      <div><b>${ar(news)}</b><span>أوردرات جديدة</span></div>
-      <div><b>${money(todayTotal)}</b><span>مبيعات النهاردة (${ar(todayCount)})</span></div>
-    </div>
-    <div class="sbar">
-      <input id="oq" value="${esc(ADM.q||'')}" placeholder="دوّر برقم الأوردر أو الموبايل" oninput="admSetQ(this.value)">
-      <button class="mini" onclick="ADM.oloaded=false;render();">تحديث</button>
-    </div>
-    <div id="ordbox">${ADM.oloaded? vAdminOrderRows() : '<p class="sub">بيحمّل الأوردرات…</p>'}</div>`);
-}
-
 function vAdmin(){
   if(!ADM.pin){
     const saved = sessionStorage.getItem('kayan_pin') || '';
@@ -2703,7 +2646,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270107a';
+  var BUILD = '20270107b';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
