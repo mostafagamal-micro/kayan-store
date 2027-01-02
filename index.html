@@ -2340,8 +2340,14 @@ function sayFetch(cb){
   fetch('bot-audio.json', {cache:'force-cache'})
     .then(function(r){ return r.json(); })
     .then(function(j){
-      SAY.data = j || {};
-      SAY.keys = Object.keys(SAY.data).sort(function(a,b){ return b.length - a.length; });
+      const raw = j || {};
+      const norm = {};
+      Object.keys(raw).forEach(function(k){
+        const n = sayNorm(k);
+        if(n && n.length > 1 && !norm[n]) norm[n] = raw[k];
+      });
+      SAY.data = norm;
+      SAY.keys = Object.keys(norm).sort(function(a,b){ return b.length - a.length; });
     })
     .catch(function(e){ console.warn('[kayan bot] ملف الصوت مش متاح', e && e.message); SAY.data = {}; SAY.keys = []; })
     .then(function(){
@@ -2351,7 +2357,8 @@ function sayFetch(cb){
     });
 }
 function sayNorm(t){
-  let s = String(t||'').replace(/ج\.م/g, ' \u0001 ');
+  let s = String(t||'').replace(/[A-Za-z]{1,4}\s?-?\s?\d{5,}\s?-?\s?\d{3,}/g, ' ').replace(/\d{5,}/g, ' ');
+  s = s.replace(/ج\.م/g, ' \u0001 ');
   s = s.replace(/[^\u0600-\u06FF0-9\s]/g, ' ');
   s = s.replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); });
   s = s.replace(/\u0001/g, 'ج.م');
@@ -3066,7 +3073,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270114i';
+  var BUILD = '20270114j';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
