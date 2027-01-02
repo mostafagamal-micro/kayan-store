@@ -818,7 +818,7 @@ function vHome(){
     <span class="scroll">SCROLL</span>
   </section>
 
-  <div class="mq"><div>${'<span>الدفع عند الاستلام</span><span>شحن مجاني فوق ٢٠٠٠ ج.م</span><span>أصلي ١٠٠٪</span><span>مجموعة مختارة</span>'.repeat(3)}</div></div>
+  <div class="mq"><div>${'<span>الدفع عند الاستلام</span><span>شحن مجاني فوق 2000 ج.م</span><span>أصلي 100٪</span><span>مجموعة مختارة</span>'.repeat(3)}</div></div>
 
   <section class="kitb wrap rv">
     <span class="lbl">${KIT_NAME}</span>
@@ -2903,7 +2903,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270114c';
+  var BUILD = '20270114d';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
