@@ -402,6 +402,11 @@ body.hasbuybar .bot-fab{bottom:86px}
 .bm.bot{background:#fff;border:1px solid var(--line);border-end-start-radius:4px;align-self:flex-start}
 .bm.user{background:var(--ink);color:var(--ivory);border-end-end-radius:4px;align-self:flex-end}
 .bm.sys{align-self:center;font-size:10px;letter-spacing:.14em;color:var(--muted);padding:2px}
+.bm.bot .bmt{display:block}
+.bm.bot .say{display:none;align-items:center;gap:5px;margin-top:7px;padding:4px 9px;border:1px solid var(--line);
+  background:var(--ivory2);color:var(--muted);font-family:inherit;font-size:10px;letter-spacing:.1em;border-radius:20px;cursor:pointer}
+.bm.bot .say:active{opacity:.6}
+html.tts-ok .bm.bot .say{display:inline-flex}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 10px}
 .bchips button{font-size:11.5px;padding:7px 12px;border:1px solid var(--gold);color:#6b4f1d;background:#fff;border-radius:999px}
 .bchips button:active{background:var(--gold);color:#fff}
@@ -1985,7 +1990,7 @@ if(document.readyState!=='loading'){ const y=$('#yr'); if(y) y.textContent=new D
 const BOT = {
   open:false, started:false, listening:false, rec:null,
   voice: (localStorage.getItem('kayan_bot_voice') !== '0'),
-  msgs:[], chips:[], step:'idle',
+  msgs:[], chips:[], step:'idle', sayLines:[],
   q:{cat:'',budget:0,occ:'',fam:[],brand:'',raw:''},
   results:[], shown:0, pick:null, size:null, order:null,
   ai:{ on:true, sid:'s'+Math.random().toString(36).slice(2)+Date.now().toString(36), count:0, cap:30, busy:false, hist:[], seen:[] }
@@ -2146,7 +2151,6 @@ function bBuild(){
   p.innerHTML = '<div class="bot-hd">'+
       '<div class="who"><b>مساعد كيان</b><span class="st">عطور · توصيات · أوردر</span></div>'+
       '<div class="btns">'+
-        '<button type="button" id="botVoice" title="الصوت">'+(BOT.voice?'🔊':'🔇')+'</button>'+
         '<button type="button" id="botClose" title="إغلاق">✕</button>'+
       '</div></div>'+
     '<div class="bot-msgs" id="botMsgs"></div>'+
@@ -2165,7 +2169,7 @@ function bBuild(){
   document.getElementById('botSend').onclick = function(){ const el=document.getElementById('botInput'); bUser(el.value); el.value=''; };
   document.getElementById('botInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); bUser(this.value); this.value=''; } });
   document.getElementById('botMic').onclick = bMic;
-  document.getElementById('botVoice').onclick = bToggleVoice;
+  const _bv = document.getElementById('botVoice'); if(_bv) _bv.onclick = bToggleVoice;
   document.getElementById('botMsgs').addEventListener('click', bMsgClick);
   document.getElementById('botChips').addEventListener('click', bChipClick);
 }
@@ -2200,8 +2204,12 @@ function bPush(who, html){
   m.appendChild(d); bScroll();
 }
 function bSay(text, opts){
-  bPush('bot', esc(text).replace(/\n/g,'<br>'));
-  if(!opts || opts.speak!==false) bSpeak(text);
+  const body = esc(text).replace(/\n/g,'<br>');
+  const i = BOT.sayLines.push(String(text||'')) - 1;
+  const btn = '<button type="button" class="say" data-say="'+i+'" aria-label="اسمع الرد">'+
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg>'+
+    '<span>اسمع</span></button>';
+  bPush('bot', '<div class="bmt">'+body+'</div>'+btn);
 }
 function bSetChips(list){
   BOT.chips = list || [];
@@ -2223,6 +2231,7 @@ function bMsgClick(e){
   else if(act==='size') bSize(b.dataset.slug, Number(b.dataset.ml));
   else if(act==='more') bMore();
   else if(act==='cart') { bClose(); go('#/cart'); }
+  else if(act==='say'){ bSpeak(BOT.sayLines[Number(b.dataset.say)] || ''); }
 }
 function bUser(text){
   const v = String(text||'').trim(); if(!v) return;
@@ -2238,6 +2247,7 @@ function bTtsLoad(){
   if(!('speechSynthesis' in window)){ console.warn('[kayan bot] speechSynthesis مش موجود في المتصفح ده'); return; }
   try{ BOT_TTS.voices = window.speechSynthesis.getVoices() || []; }catch(e){ BOT_TTS.voices = []; }
   console.log('[kayan bot] الأصوات المتاحة:', BOT_TTS.voices.length, '|', BOT_TTS.voices.map(function(v){ return v.lang; }).join(', '));
+  document.documentElement.classList.toggle('tts-ok', !!bTtsVoice());
   const w = BOT_TTS.waiters.splice(0);
   w.forEach(function(fn){ try{ fn(); }catch(e){} });
 }
@@ -2289,8 +2299,8 @@ function bSpoken(text){
   return t.replace(/\s+/g, ' ').trim();
 }
 function bSpeak(text){
-  if(!BOT.voice) return;
-  if(!('speechSynthesis' in window)){ bTtsWarn(); return; }
+  if(!('speechSynthesis' in window)) return;
+  if(!bTtsVoice()) return;
   const t = bSpoken(bStrip(text)).slice(0,300);
   if(!t) return;
   const ss = window.speechSynthesis;
@@ -2304,7 +2314,7 @@ function bSpeak(text){
       const v = bTtsVoice();
       if(v){ try{ u.voice = v; }catch(e){ console.warn('[kayan bot] تعيين الصوت فشل:', e && e.message); } }
       u.lang = (v && v.lang) ? String(v.lang).replace('_','-') : 'ar-EG';
-      u.rate = 0.98; u.pitch = 1;
+      u.rate = 0.92; u.pitch = 1; u.volume = 1;
       u.onstart = function(){ started = true; BOT_TTS.ok = true; };
       u.onend = function(){ started = true; BOT_TTS.ok = true; };
       u.onerror = function(ev){
@@ -2330,6 +2340,7 @@ function bToggleVoice(){
   BOT.voice = !BOT.voice;
   try{ localStorage.setItem('kayan_bot_voice', BOT.voice?'1':'0'); }catch(e){}
   const b = document.getElementById('botVoice'); if(b) b.textContent = BOT.voice?'🔊':'🔇';
+  if(!b) return;
   if(!BOT.voice){ bStopSpeak(); }
   else { bSay('الصوت شغال.', {speak:false}); }
 }
@@ -2413,7 +2424,6 @@ function bShowResults(list, budgetMiss, q){
   bSay(intro);
   const box = list.slice(0, BOT.shown).map(bCard).join('');
   bPush('bot', box);
-  bSpeak(list[0].ar + '، ' + bBrandAr(list[0]));
   const chips = [{label:'شوف غيرهم'}];
   if(list.length>BOT.shown) chips.push({label:'وريني كمان',send:'وريني كمان'});
   chips.push({label:'السلة'});
@@ -2919,7 +2929,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270114f';
+  var BUILD = '20270114g';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
