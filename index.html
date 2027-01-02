@@ -381,13 +381,17 @@ body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
   border:1px solid rgba(216,180,114,.55);transition:transform .25s var(--ease),opacity .22s var(--ease)}
 .bot-fab:active{transform:scale(.94)}
 body.scrolling .bot-fab{opacity:0;transform:scale(.9);pointer-events:none}
-body.hasbuybar .bot-fab{bottom:86px}
+body.hasbuybar .bot-fab{display:none}
 .cartbar{position:fixed;inset-inline:0;bottom:0;z-index:56;background:rgba(246,241,231,.98);backdrop-filter:blur(12px);
   border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
 .cartbar .p{font-weight:600;font-size:16px;line-height:1.1;white-space:nowrap}
 .cartbar .p small{display:block;font-size:9.5px;color:var(--muted);font-weight:400;letter-spacing:.12em;margin-top:3px}
 .cartbar .btn{flex:1;margin:0;text-align:center}
 .pagepad{padding-bottom:110px}
+.chatbtn{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--gold2);
+  display:grid;place-items:center;border:1px solid rgba(216,180,114,.5);cursor:pointer;padding:0}
+.chatbtn:active{transform:scale(.94)}
+.buybar .chatbtn{width:40px;height:40px}
 @media(max-width:759px){ footer.site{padding-bottom:140px} .pd{padding-bottom:6px} .sec{padding-top:44px} }
 .bot-fab .ping{position:absolute;top:3px;inset-inline-start:3px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:1px solid var(--ivory)}
 .bot-panel{position:fixed;inset-inline:0;bottom:0;z-index:95;background:var(--ivory);border-top:1px solid var(--line);
@@ -962,6 +966,7 @@ function vProduct(slug){
   </div>
 
   ${p.slug===KIT_SLUG? '' : `<div class="buybar">
+    <button class="chatbtn" type="button" onclick="bOpen()" aria-label="اسأل مساعد كيان"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></button>
     <div class="p" id="barP">${money(first.price)}<small id="barS">${first.ml} مل</small></div>
     <button class="btn" onclick="addP('${p.slug}',0)">أضف للسلة</button>
   </div>`}`;
@@ -1032,6 +1037,7 @@ function vCart(){
     <div style="text-align:center;margin-top:14px"><a href="#/" style="font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase">كمّل تسوق</a></div>
   </div>
   <div class="cartbar">
+<button class="chatbtn" type="button" onclick="bOpen()" aria-label="اسأل مساعد كيان"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></button>
     <div class="p">${money(t.total)}<small>الإجمالي · ${t.qty} قطعة</small></div>
     <a class="btn" href="#/checkout">إتمام الأوردر</a>
   </div>`;
@@ -1743,6 +1749,7 @@ function vCheckout(){
         <div class="tot"><span>الإجمالي</span><span id="grandCell">${money(t.goods)} + الشحن</span></div>
       </div>
       <div class="cartbar">
+        <button class="chatbtn" type="button" onclick="bOpen()" aria-label="اسأل مساعد كيان"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></button>
         <div class="p"><span id="barTotal">${money(t.goods)} + الشحن</span><small>الإجمالي</small></div>
         <button class="btn" type="submit" id="coBtn">تأكيد الأوردر</button>
       </div>
