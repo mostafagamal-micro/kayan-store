@@ -494,7 +494,15 @@ const KIT_NAME = 'شمّها الأول';
 const KIT_FAMS = ['عود وخشبي','مسك وبودري','حلو وفانيليا','فواكه وحمضي','فلورال وورد','فريش ومنعش'];
 function kitFamsGet(){ try{ return JSON.parse(localStorage.getItem('kayan2_kitfams')||'[]'); }catch(e){ return []; } }
 function kitFamsSet(a){ try{ localStorage.setItem('kayan2_kitfams', JSON.stringify(a)); }catch(e){} }
-function kitFamToggle(v){ const a = kitFamsGet(); const i = a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); kitFamsSet(a); render(); }
+function kitFamToggle(v, el){
+  const a = kitFamsGet(); const i = a.indexOf(v);
+  if(i>=0) a.splice(i,1); else a.push(v);
+  kitFamsSet(a);
+  try{
+    const lab = el && el.closest ? el.closest('.fam') : null;
+    if(lab) lab.classList.toggle('on', a.indexOf(v)>=0);
+  }catch(e){}
+}
 function kitNoteGet(){ try{ return localStorage.getItem('kayan2_kitnote')||''; }catch(e){ return ''; } }
 function kitNoteSet(v){ try{ localStorage.setItem('kayan2_kitnote', v); }catch(e){} }
 const GOVS = ["الإسكندرية","القاهرة","الجيزة","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
@@ -700,7 +708,7 @@ function totals(gov){
   const baseQty = qty - kitQty, baseSub = Math.max(0, sub - kitSub);
   const bundleOn = baseQty >= BUNDLE_QTY;
   const bundle = bundleOn ? Math.round(baseSub * BUNDLE_PCT / 100) : 0;
-  const cp = getCoupon();
+  const cp = kitLines.length ? null : getCoupon();
   const couponOff = cp ? Math.max(0, Math.min(Number(cp.off)||0, Math.max(0, sub - bundle))) : 0;
   const goods = Math.max(0, sub - bundle - couponOff);
   const free = goods >= FREE_OVER;
@@ -887,7 +895,7 @@ function vProduct(slug){
         ${p.slug===KIT_SLUG? `<div class="kitpref">
           <span class="lbl">ذوقك إيه؟ (اختار واحدة على الأقل)</span>
           <div class="fams">
-            ${KIT_FAMS.map(function(v){ return `<label class="fam ${kitFamsGet().indexOf(v)>=0?'on':''}"><input type="checkbox" ${kitFamsGet().indexOf(v)>=0?'checked':''} onchange="kitFamToggle('${v}')"><span>${v}</span></label>`; }).join('')}
+            ${KIT_FAMS.map(function(v){ return `<label class="fam ${kitFamsGet().indexOf(v)>=0?'on':''}"><input type="checkbox" ${kitFamsGet().indexOf(v)>=0?'checked':''} onchange="kitFamToggle('${v}', this)"><span>${v}</span></label>`; }).join('')}
           </div>
           <input class="famnote" placeholder="اكتب أي حاجة بتحبها (اختياري)" value="${esc(kitNoteGet())}" oninput="kitNoteSet(this.value)">
         </div>` : ''}
@@ -1771,8 +1779,9 @@ async function submitOrder(e){
   if(hpEl && String(hpEl.value||'').trim()){ return; }
   const f = validate();
   if(!f){ const b=$('.field.bad input,.field.bad select,.field.bad textarea'); if(b) b.focus(); return; }
-  const L = Cart.lines(), cp = getCoupon(), t = totals(f.gov);
+  const L = Cart.lines(), t = totals(f.gov);
   const hasKit = L.some(function(l){ return l.slug === KIT_SLUG; });
+  const cp = hasKit ? null : getCoupon();
   const fee = t.free ? 0 : (shipFee(f.gov) || 0);
   const o = { id:orderId(), date:new Date().toISOString(), name:f.name, phone:f.phone, gov:f.gov, city:f.city,
     address:f.addr, notes:$('#notes').value.trim(),
@@ -2491,7 +2500,7 @@ async function bSubmit(){
   const o = BOT.order||{};
   const t = totals(o.gov);
   const fee = t.free ? 0 : (shipFee(o.gov)||0);
-  const cp = getCoupon();
+  const cp = hasKit ? null : getCoupon();
   const order = {
     id: orderId(), date: new Date().toISOString(),
     name:o.name, phone:o.phone, gov:o.gov, city:o.city, address:o.addr, notes:'أوردر من مساعد المتجر',
@@ -2895,7 +2904,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270112c';
+  var BUILD = '20270113b';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
