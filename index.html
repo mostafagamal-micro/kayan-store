@@ -190,6 +190,10 @@ header.site.dark .brand,header.site.dark .ico{color:#fff}
 .promo input{flex:1;border:1px solid var(--line);background:#fff;padding:11px 12px;font-family:inherit;font-size:13px;letter-spacing:.1em}
 .promo button{border:1px solid var(--ink);padding:0 16px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 .promo .ok{color:#1f7a45;font-size:11.5px;margin-top:8px;letter-spacing:.06em}
+.promo .bad,#pmsg .bad{color:#B23B3B;font-size:11.5px;margin-top:8px;letter-spacing:.02em;line-height:1.6}
+.pill{font-size:10.5px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);letter-spacing:.04em}
+.pill.ok{color:#1f7a45;border-color:#C6DBC6;background:#F2F7F2}
+.pill.off{color:#B23B3B;border-color:#E7C9C9;background:#FBF3F3}
 .searchbox{position:relative;margin-top:14px;max-width:620px}
 #sres{max-width:640px}
 .searchbox input{width:100%;padding:14px 46px 14px 14px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:16px;color:var(--ink)}
@@ -575,9 +579,25 @@ const Cart = {
 };
 function paint(){ const c=Cart.count(), el=$('#cnt'); if(!el) return; el.textContent=c; el.classList.toggle('hide', c===0); }
 
-/* promo */
-function getPromo(){ return localStorage.getItem('kayan2_promo') === PROMO.code ? PROMO : null; }
-function setPromo(v){ if(String(v||'').trim().toUpperCase() === PROMO.code){ localStorage.setItem('kayan2_promo', PROMO.code); return true; } return false; }
+/* أكواد الخصم — التحقق على السيرفر */
+function getCoupon(){ try{ return JSON.parse(localStorage.getItem('kayan2_coupon')||'null'); }catch(e){ return null; } }
+function setCoupon(c){ try{ if(c) localStorage.setItem('kayan2_coupon', JSON.stringify(c)); else localStorage.removeItem('kayan2_coupon'); }catch(e){} }
+async function couponApply(code){
+  const c = String(code||'').trim().toUpperCase();
+  if(!c){ return {ok:false, error:'empty'}; }
+  const t = totals();
+  try{
+    const r = await fetch(ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'couponcheck', code:c, subtotal: Math.max(0, t.sub - t.bundle)})});
+    const j = await r.json();
+    if(j && j.ok){ setCoupon({code:j.code, type:j.type, value:j.value, off:j.off, min:j.min}); }
+    return j || {ok:false, error:'net'};
+  }catch(e){ return {ok:false, error:'net'}; }
+}
+function couponMsg(err, j){
+  const m = {notfound:'الكود مش موجود.', off:'الكود متوقف.', expired:'الكود انتهت مدته.', usedup:'الكود خلصت عدد استخداماته.', min:'السلة أقل من الحد الأدنى للكود' + (j && j.min ? ' ('+j.min+' ج.م)' : '') + '.', empty:'اكتب الكود الأول.', net:'مش قادر أتأكد من الكود دلوقتي، جرّب تاني.'};
+  return m[err] || 'الكود مش شغال.';
+}
 const CITIES = {
 'الإسكندرية':['سموحة','سيدي جابر','المنتزه','العجمي','المندرة','أبو قير','محرم بك','كرموز','برج العرب','العامرية'],
 'القاهرة':['مصر الجديدة','مدينة نصر','المعادي','وسط البلد','الزمالك','شبرا','حلوان','المقطم','التجمع الخامس','العبور','الشروق','حدائق القبة'],
@@ -622,12 +642,12 @@ function totals(gov){
   const sub = Cart.sub(), qty = Cart.count();
   const bundleOn = qty >= BUNDLE_QTY;
   const bundle = bundleOn ? Math.round(sub * BUNDLE_PCT / 100) : 0;
-  const promo = getPromo();
-  const promoOff = promo ? Math.round((sub - bundle) * promo.pct / 100) : 0;
-  const goods = sub - bundle - promoOff;
+  const cp = getCoupon();
+  const couponOff = cp ? Math.max(0, Math.min(Number(cp.off)||0, Math.max(0, sub - bundle))) : 0;
+  const goods = Math.max(0, sub - bundle - couponOff);
   const free = goods >= FREE_OVER;
   const fee = free ? 0 : (gov ? shipFee(gov) : null);
-  return { sub, qty, bundleOn, bundle, promoOff, goods, free, fee, total: goods + (fee || 0) };
+  return { sub, qty, bundleOn, bundle, coupon: cp, couponOff, goods, free, fee, total: goods + (fee || 0) };
 }
 
 /* ---------- header state ---------- */
@@ -873,34 +893,40 @@ function vCart(){
       </div>
       <button class="rm" onclick="chQ(${l.idx},0)">إزالة</button>
     </div></div>`).join('');
-  const promo = getPromo();
+  const cp = getCoupon();
   return `<div class="wrap page">
     <h1>السلة</h1><div class="sub">${t.qty} قطعة</div>
     ${items}
     <div class="sum">
       <div class="r"><span>المجموع</span><span>${money(t.sub)}</span></div>
       ${t.bundleOn?`<div class="r" style="color:#1f7a45"><span>اشتري ${ar(BUNDLE_QTY)} ووفّر ${ar(BUNDLE_PCT)}٪</span><span>خصم ${money(t.bundle)}</span></div>`:''}
-      ${promo?`<div class="r" style="color:#1f7a45"><span>كود ${promo.code} — خصم ${ar(promo.pct)}٪</span><span>خصم ${money(t.promoOff)}</span></div>`:''}
+      ${cp?`<div class="r" style="color:#1f7a45"><span>خصم ${esc(cp.code)}</span><span>− ${money(t.couponOff)}</span></div>`:''}
       <div class="r"><span>الشحن</span><span>${t.free?'مجاني':'من 65 ج.م حسب المحافظة'}</span></div>
       <div class="r tot"><span>الإجمالي</span><span>${money(t.total)}</span></div>
       <div class="promo">
-        <input id="pcode" placeholder="كود خصم" value="${promo?promo.code:''}">
+        <input id="pcode" placeholder="عندك كود خصم؟" value="${cp?esc(cp.code):''}">
         <button onclick="applyPromo()">تطبيق</button>
       </div>
-      ${promo?'<div class="ok">✓ الكود شغال</div>':''}
+      <div id="pmsg">${cp?'<div class="ok">✓ الكود شغال — خصم '+money(t.couponOff)+'</div>':''}</div>
+      ${cp?'<button class="rm" style="margin-top:8px" onclick="removeCoupon()">شيل الكود</button>':''}
     </div>
     <a class="btn" href="#/checkout" style="margin-top:18px">إتمام الأوردر</a>
     <div style="text-align:center;margin-top:14px"><a href="#/" style="font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase">كمّل تسوق</a></div>
   </div>`;
 }
-function applyPromo(){
+async function applyPromo(){
   const v = $('#pcode').value;
-  if(setPromo(v)) { render(); } else { toast('الكود غير صحيح'); }
+  const box = $('#pmsg');
+  if(box) box.innerHTML = '<div class="ok">بنتأكد من الكود…</div>';
+  const j = await couponApply(v);
+  if(j && j.ok){ render(); return; }
+  if(box) box.innerHTML = '<div class="bad">'+esc(couponMsg(j && j.error, j))+'</div>';
 }
+function removeCoupon(){ setCoupon(null); render(); }
 function chQ(i,q){ Cart.setQty(i,q); render(); }
 
 /* ---------- admin (#/admin) ---------- */
-const ADM = { pin:'', list:[], editing:null, msg:null, busy:false, loaded:false, loading:false };
+const ADM = { pin:'', list:[], editing:null, msg:null, busy:false, loaded:false, loading:false, tab:'products', coupons:[], cloaded:false, cloading:false, cform:null };
 
 async function admPostJSON(payload){
   const body = JSON.stringify(payload);
@@ -1111,13 +1137,14 @@ function admTabs(){
   return `<div class="tabs">
     <button class="${t==='products'?'on':''}" onclick="ADM.tab='products';ADM.msg=null;render()">المنتجات</button>
     <button class="${t==='orders'?'on':''}" onclick="ADM.tab='orders';ADM.msg=null;render()">الأوردرات</button>
+    <button class="${t==='coupons'?'on':''}" onclick="ADM.tab='coupons';ADM.msg=null;render()">أكواد الخصم</button>
   </div>`;
 }
 function admShell(inner, noFoot){
   return `<div class="adm">
     <span class="lbl">إدارة المتجر</span>
-    <h1>${(ADM.tab||'products')==='orders' ? 'الأوردرات' : 'المنتجات'}</h1>
-    <p class="sub">${(ADM.tab||'products')==='orders' ? 'كل الطلبات اللي جاية من المتجر، وحالتها.' : 'ضيف أو عدّل أو شيل أي عطر. التغيير بيظهر في المتجر على طول.'}</p>
+    <h1>${(ADM.tab||'products')==='orders' ? 'الأوردرات' : ((ADM.tab||'products')==='coupons' ? 'أكواد الخصم' : 'المنتجات')}</h1>
+    <p class="sub">${(ADM.tab||'products')==='orders' ? 'كل الطلبات اللي جاية من المتجر، وحالتها.' : ((ADM.tab||'products')==='coupons' ? 'اعمل كود خصم بنسبة أو بمبلغ، وحدد له شروط.' : 'ضيف أو عدّل أو شيل أي عطر. التغيير بيظهر في المتجر على طول.')}</p>
     ${ADM.pin? admTabs() : ''}
     ${inner}
     ${noFoot? '' : `<div class="foot">إزاي تضيف عطر: اضغط «+ عطر جديد»، اكتب الاسم والسعر وحط لينك الصورة، وبعدين «حفظ المنتج» — العطر هيظهر في المتجر والبحث في أقل من دقيقة.</div>`}
@@ -1324,16 +1351,131 @@ function vAdmin(){
     if(!ADM.oloaded && !ADM.oloading){ setTimeout(admLoadOrders, 30); }
     return vAdminOrders();
   }
+  if((ADM.tab||'products')==='coupons'){
+    if(!ADM.cloaded && !ADM.cloading){ setTimeout(admLoadCoupons, 30); }
+    return vAdminCoupons();
+  }
   if(!ADM.loaded && !ADM.loading){ setTimeout(admLoad, 30); }
   if(!ADM.loaded) return admShell(`<div class="card"><p class="sub" style="margin:0">بيحمّل المنتجات…</p></div>`);
   return vAdminList();
+}
+
+/* ---------- أكواد الخصم ---------- */
+async function admLoadCoupons(){
+  if(ADM.cloading) return;
+  ADM.cloading = true;
+  try{
+    const d = await admPostJSON({action:'coupons', pin:ADM.pin});
+    if(d && d.ok){ ADM.coupons = d.coupons || []; ADM.cloaded = true; }
+    else if(d && d.error === 'pin'){ ADM.pin=''; sessionStorage.removeItem('kayan_pin'); ADM.cloaded=false; }
+    else { ADM.msg = {t:'err', s:'مش عارف أقرا الأكواد.'}; }
+  }catch(e){ ADM.msg = {t:'err', s:'النت فصل. جرّب تاني.'}; }
+  ADM.cloading = false;
+  render();
+}
+function cStatus(c){
+  if(c.active === '0') return {t:'متوقف', cls:'off'};
+  if(c.max > 0 && c.used >= c.max) return {t:'خلص استخداماته', cls:'off'};
+  if(c.expiry){
+    const today = new Date().toISOString().slice(0,10);
+    if(today > c.expiry) return {t:'منتهي', cls:'off'};
+  }
+  return {t:'شغال', cls:'on'};
+}
+function cFormNew(){ ADM.cform = {code:'', type:'percent', value:'', min:'', expiry:'', max:'', active:'1'}; render(); }
+function cFormEdit(code){
+  const c = (ADM.coupons||[]).filter(function(x){ return x.code === code; })[0];
+  if(!c) return;
+  ADM.cform = {code:c.code, type:c.type, value:String(c.value), min:c.min?String(c.min):'', expiry:c.expiry||'', max:c.max?String(c.max):'', active:c.active};
+  render();
+}
+async function cSave(){
+  const f = ADM.cform; if(!f) return;
+  if(!String(f.code||'').trim()){ ADM.msg={t:'err', s:'اكتب الكود الأول.'}; render(); return; }
+  if(!(Number(f.value) > 0)){ ADM.msg={t:'err', s:'اكتب قيمة الخصم.'}; render(); return; }
+  ADM.busy = true; render();
+  const d = await admPost({action:'couponsave', code:f.code, type:f.type, value:Number(f.value),
+    min:Number(f.min)||0, expiry:f.expiry||'', max:Number(f.max)||0, active:f.active});
+  ADM.busy = false;
+  if(d && d.ok){ ADM.msg = {t:'ok', s:'الكود اتحفظ.'}; ADM.cform = null; ADM.cloaded = false; admLoadCoupons(); }
+  else { ADM.msg = {t:'err', s: (d && d.error==='code') ? 'الكود لازم حرفين على الأقل (حروف وأرقام).' : ((d && d.error==='value') ? 'القيمة مش صح.' : 'مش عارف أحفظ الكود.')}; render(); }
+}
+async function cDelete(code){
+  ADM.busy = true; render();
+  const d = await admPost({action:'coupondelete', code:code});
+  ADM.busy = false;
+  if(d && d.ok){ ADM.msg={t:'ok', s:'الكود اتمسح.'}; ADM.cdel=null; ADM.cloaded=false; admLoadCoupons(); }
+  else { ADM.msg={t:'err', s:'مش عارف أمسح الكود.'}; render(); }
+}
+async function cToggle(code){
+  const c = (ADM.coupons||[]).filter(function(x){ return x.code === code; })[0];
+  if(!c) return;
+  ADM.busy = true; render();
+  const d = await admPost({action:'couponsave', code:c.code, type:c.type, value:c.value, min:c.min, expiry:c.expiry, max:c.max, active: c.active === '0' ? '1' : '0'});
+  ADM.busy = false;
+  if(d && d.ok){ ADM.cloaded = false; admLoadCoupons(); } else { render(); }
+}
+function cInput(id, label, val, attrs){
+  return `<div class="field"><label>${label}</label><input id="${id}" value="${esc(String(val==null?'':val))}" ${attrs||''}></div>`;
+}
+function vAdminCoupons(){
+  if(ADM.cform){
+    const f = ADM.cform;
+    return admShell(`<div class="card">
+      <div class="field"><label>الكود</label>
+        <input id="c_code" value="${esc(f.code)}" placeholder="مثال: EID20" style="text-transform:uppercase" oninput="ADM.cform.code=this.value.toUpperCase()">
+      </div>
+      <div class="field"><label>نوع الخصم</label>
+        <select id="c_type" onchange="ADM.cform.type=this.value">
+          <option value="percent" ${f.type!=='amount'?'selected':''}>نسبة ٪</option>
+          <option value="amount" ${f.type==='amount'?'selected':''}>مبلغ ثابت (ج.م)</option>
+        </select>
+      </div>
+      ${cInput('c_value','القيمة', f.value, 'inputmode="decimal" oninput="ADM.cform.value=this.value"')}
+      ${cInput('c_min','أقل مبلغ للسلة (اختياري)', f.min, 'inputmode="decimal" oninput="ADM.cform.min=this.value"')}
+      ${cInput('c_expiry','تاريخ الانتهاء (اختياري)', f.expiry, 'type="date" oninput="ADM.cform.expiry=this.value"')}
+      ${cInput('c_max','أقصى عدد استخدامات (اختياري)', f.max, 'inputmode="numeric" oninput="ADM.cform.max=this.value"')}
+      <div class="field"><label>الحالة</label>
+        <select id="c_active" onchange="ADM.cform.active=this.value">
+          <option value="1" ${f.active!=='0'?'selected':''}>شغال</option>
+          <option value="0" ${f.active==='0'?'selected':''}>متوقف</option>
+        </select>
+      </div>
+      ${ADM.msg? `<div class="msg ${ADM.msg.t}">${esc(ADM.msg.s)}</div>` : ''}
+      <button class="mini" style="width:100%" onclick="cSave()" ${ADM.busy?'disabled':''}>${ADM.busy?'بيحفظ…':'حفظ الكود'}</button>
+      <button class="mini" style="width:100%;margin-top:8px;background:#fff;color:#12100E;border:1px solid var(--line)" onclick="ADM.cform=null;ADM.msg=null;render()">رجوع</button>
+    </div>`);
+  }
+  const list = ADM.coupons || [];
+  const rows = list.map(function(c){
+    const st = cStatus(c);
+    return `<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <b style="font-size:16px;letter-spacing:.12em">${esc(c.code)}</b>
+        <span class="pill ${st.cls==='on'?'ok':'off'}">${st.t}</span>
+      </div>
+      <div class="sub" style="margin:6px 0 0">${c.type==='amount' ? ('مبلغ ثابت '+money(c.value)) : ('نسبة '+ar(c.value)+'٪')} · اتستخدم ${ar(c.used)}${c.max?(' من '+ar(c.max)):''}${c.min?(' · أقل سلة '+money(c.min)):''}${c.expiry?(' · لحد '+c.expiry):''}</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="mini" style="flex:1" onclick="cFormEdit('${esc(c.code)}')">تعديل</button>
+        <button class="mini" style="flex:1" onclick="cToggle('${esc(c.code)}')">${c.active==='0'?'شغّله':'وقفه'}</button>
+        ${ADM.cdel===c.code
+          ? `<button class="mini" style="flex:1;background:#B23B3B;color:#fff;border:1px solid #B23B3B" onclick="cDelete('${esc(c.code)}')">متأكد؟ امسح</button><button class="mini" style="flex:1;background:#fff;color:#12100E;border:1px solid var(--line)" onclick="ADM.cdel=null;render()">إلغاء</button>`
+          : `<button class="mini" style="flex:1;background:#fff;color:#B23B3B;border:1px solid #E7C9C9" onclick="ADM.cdel='${esc(c.code)}';render()">مسح</button>`}
+      </div>
+    </div>`;
+  }).join('');
+  return admShell(`
+    <button class="mini" style="width:100%;margin-bottom:14px" onclick="cFormNew()">+ كود جديد</button>
+    ${ADM.msg? `<div class="msg ${ADM.msg.t}">${esc(ADM.msg.s)}</div>` : ''}
+    ${ADM.cloaded ? (rows || '<div class="card"><p class="sub" style="margin:0">مفيش أكواد لسه.</p></div>') : '<div class="card"><p class="sub" style="margin:0">بيحمّل الأكواد…</p></div>'}
+  `);
 }
 
 /* ---------- checkout ---------- */
 function vCheckout(){
   const L = Cart.lines();
   if(!L.length){ location.hash = '#/cart'; return ''; }
-  const t = totals(), promo = getPromo();
+  const t = totals(), cp = getCoupon();
   const items = L.map(l=>`<div class="li"><span>${esc(l.ar)} · ${l.ml} مل × ${l.qty}</span><span>${money(l.total)}</span></div>`).join('');
   const opts = GOVS.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
   return `<div class="wrap page">
@@ -1364,7 +1506,7 @@ function vCheckout(){
         <h3>ملخص الأوردر</h3>
         ${items}
         ${t.bundleOn?`<div class="li" style="color:#1f7a45"><span>اشتري ${ar(BUNDLE_QTY)} ووفّر ${ar(BUNDLE_PCT)}٪</span><span>خصم ${money(t.bundle)}</span></div>`:''}
-        ${promo?`<div class="li" style="color:#1f7a45"><span>كود ${promo.code} — خصم ${ar(promo.pct)}٪</span><span>خصم ${money(t.promoOff)}</span></div>`:''}
+        ${cp?`<div class="li" style="color:#1f7a45"><span>خصم ${esc(cp.code)}</span><span>− ${money(t.couponOff)}</span></div>`:''}
         <div class="li"><span>الشحن</span><span id="shipCell">اختار المحافظة</span></div>
         <div class="tot"><span>الإجمالي</span><span id="grandCell">${money(t.goods)} + الشحن</span></div>
       </div>
@@ -1423,7 +1565,7 @@ function waText(o){
   o.items.forEach(i=>{ t+='• '+i.name+' — '+i.ml+' مل × '+i.qty+' = '+i.total+' ج.م\n'; });
   t+='\nالمجموع: '+o.subtotal+' ج.م';
   if(o.bundle) t+='\nخصم اشتري ٢: -'+o.bundle+' ج.م';
-  if(o.promo) t+='\nكود '+o.promoCode+': -'+o.promoOff+' ج.م';
+  if(o.coupon) t+='\nخصم '+o.coupon+': -'+o.couponOff+' ج.م';
   t+='\nالشحن: '+(o.shippingFee?o.shippingFee+' ج.م':'مجاني');
   t+='\nالإجمالي: '+o.total+' ج.م';
   if(o.notes) t+='\nملاحظات: '+o.notes;
@@ -1437,12 +1579,12 @@ async function submitOrder(e){
   if(hpEl && String(hpEl.value||'').trim()){ return; }
   const f = validate();
   if(!f){ const b=$('.field.bad input,.field.bad select,.field.bad textarea'); if(b) b.focus(); return; }
-  const L = Cart.lines(), promo = getPromo(), t = totals(f.gov);
+  const L = Cart.lines(), cp = getCoupon(), t = totals(f.gov);
   const fee = t.free ? 0 : (shipFee(f.gov) || 0);
   const o = { id:orderId(), date:new Date().toISOString(), name:f.name, phone:f.phone, gov:f.gov, city:f.city,
     address:f.addr, notes:$('#notes').value.trim(),
     items:L.map(l=>({name:l.ar+' ('+l.en+')', ml:l.ml, qty:l.qty, price:l.price, total:l.total})),
-    subtotal:t.sub, bundle:t.bundle, promo:!!promo, promoCode:promo?promo.code:'', promoOff:t.promoOff,
+    subtotal:t.sub, bundle:t.bundle, coupon: cp?cp.code:'', couponOff: t.couponOff,
     shippingFee:fee, total:t.goods+fee, shipping: t.free?'free':'by_governorate', source:'web' };
   const lastSub = (()=>{ try{ return JSON.parse(localStorage.getItem('kayan2_lastsub')||'null'); }catch(err){ return null; } })();
   if(lastSub && lastSub.phone === f.phone && (Date.now() - Number(lastSub.ts||0)) < 60000){
@@ -1458,7 +1600,7 @@ async function submitOrder(e){
       headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});
   }catch(err){}
   try{ localStorage.setItem('kayan2_lastsub', JSON.stringify({phone:f.phone, ts:Date.now()})); }catch(err){}
-  Cart.clear(); localStorage.removeItem('kayan2_promo'); clearDraft();
+  Cart.clear(); setCoupon(null); clearDraft();
   window.__last = o; location.hash = '#/done/'+o.id;
 }
 function vDone(id){
@@ -2143,12 +2285,12 @@ function bSubmit(){
   const o = BOT.order||{};
   const t = totals(o.gov);
   const fee = t.free ? 0 : (shipFee(o.gov)||0);
-  const promo = getPromo();
+  const cp = getCoupon();
   const order = {
     id: orderId(), date: new Date().toISOString(),
     name:o.name, phone:o.phone, gov:o.gov, city:o.city, address:o.addr, notes:'أوردر من مساعد المتجر',
     items: L.map(function(l){ return {name:l.ar, ml:l.ml, qty:l.qty, price:l.price, total:l.total}; }),
-    subtotal: t.sub, bundle: t.bundle, promo: !!promo, promoCode: promo?promo.code:'', promoOff: t.promoOff,
+    subtotal: t.sub, bundle: t.bundle, coupon: cp?cp.code:'', couponOff: t.couponOff,
     shippingFee: fee, total: t.goods+fee, shipping: t.free?'free':'by_governorate', source:'bot'
   };
   try{ window.open(waLink(order),'_blank'); }catch(e){}
@@ -2444,7 +2586,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270105a';
+  var BUILD = '20270106a';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
