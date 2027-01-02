@@ -1617,7 +1617,8 @@ const BOT = {
   voice: (localStorage.getItem('kayan_bot_voice') !== '0'),
   msgs:[], chips:[], step:'idle',
   q:{cat:'',budget:0,occ:'',fam:[],brand:'',raw:''},
-  results:[], shown:0, pick:null, size:null, order:null
+  results:[], shown:0, pick:null, size:null, order:null,
+  ai:{ on:true, sid:'s'+Math.random().toString(36).slice(2)+Date.now().toString(36), count:0, cap:30, busy:false, hist:[] }
 };
 
 /* ---------- نصوص مساعدة ---------- */
@@ -2164,7 +2165,54 @@ function bHelp(){
   bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'حاجة للشغل'},{label:'السلة'}]);
 }
 
+function bTyping(){
+  var d=document.createElement('div');
+  d.className='bm bot'; d.id='botTyping'; d.textContent='بيفكر…';
+  var m=document.getElementById('botMsgs'); if(m){ m.appendChild(d); bScroll(); }
+  return d;
+}
+function bTypingOff(el){ try{ if(el && el.parentNode) el.parentNode.removeChild(el); }catch(e){} }
+async function bAskAI(text){
+  BOT.ai.busy = true; BOT.ai.count++;
+  BOT.ai.hist.push({role:'user', text:text});
+  if(BOT.ai.hist.length > 12) BOT.ai.hist = BOT.ai.hist.slice(-12);
+  var typing = null;
+  var t = setTimeout(function(){ typing = bTyping(); }, 500);
+  var ok = false;
+  try{
+    var r = await fetch(ORDER_ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action:'chat', sid:BOT.ai.sid, messages:BOT.ai.hist, cart:Cart.read(), step:BOT.step }) });
+    var j = await r.json();
+    clearTimeout(t); bTypingOff(typing);
+    if(!j || !j.ok || !j.reply) throw new Error('ai-fail');
+    ok = true;
+    BOT.ai.hist.push({role:'model', text:j.reply});
+    bSay(j.reply);
+    if(j.picks && j.picks.length){
+      var list = j.picks.map(function(x){ return bySlug(x.slug); }).filter(Boolean);
+      if(list.length){
+        BOT.results = list; BOT.shown = list.length;
+        bPush('bot', list.map(bCard).join(''));
+        BOT.step = 'choose';
+        bSetChips(j.intent==='order' ? [{label:'أيوه كمّل'},{label:'شوف غيرهم'}] : [{label:'شوف غيرهم'},{label:'السلة'}]);
+      }
+    } else if(j.intent==='offtopic' || j.intent==='ask'){
+      bSetChips([{label:'رجالي'},{label:'حريمي'},{label:'السلة'}]);
+    }
+  }catch(e){
+    clearTimeout(t); bTypingOff(typing);
+  }
+  BOT.ai.busy = false;
+  if(!ok) bRules(text);
+}
 function bHandle(text){
+  var raw = String(text||'').trim();
+  var toks = bToks(raw), t = toks.join(' ');
+  var deterministic = ['askName','askPhone','askGov','askCity','askCityFree','askAddr','confirmOrder'].indexOf(BOT.step) >= 0;
+  if(!deterministic && BOT.ai.on && BOT.ai.count < BOT.ai.cap && !BOT.ai.busy){ bAskAI(raw); return; }
+  bRules(text);
+}
+function bRules(text){
   const raw = String(text||'').trim();
   const toks = bToks(raw), t = toks.join(' ');
 
@@ -2287,7 +2335,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270102g';
+  var BUILD = '20270103a';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
