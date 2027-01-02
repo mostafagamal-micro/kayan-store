@@ -378,6 +378,12 @@ body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
   border:1px solid rgba(216,180,114,.55);transition:transform .25s var(--ease)}
 .bot-fab:active{transform:scale(.94)}
 body.hasbuybar .bot-fab{bottom:86px}
+.cartbar{position:fixed;inset-inline:0;bottom:0;z-index:56;background:rgba(246,241,231,.98);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
+.cartbar .p{font-weight:600;font-size:16px;line-height:1.1;white-space:nowrap}
+.cartbar .p small{display:block;font-size:9.5px;color:var(--muted);font-weight:400;letter-spacing:.12em;margin-top:3px}
+.cartbar .btn{flex:1;margin:0;text-align:center}
+.pagepad{padding-bottom:110px}
 @media(max-width:759px){ footer.site{padding-bottom:104px} .pd{padding-bottom:104px} }
 .bot-fab .ping{position:absolute;top:3px;inset-inline-start:3px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:1px solid var(--ivory)}
 .bot-panel{position:fixed;inset-inline:0;bottom:0;z-index:95;background:var(--ivory);border-top:1px solid var(--line);
@@ -980,7 +986,7 @@ function vCart(){
       <button class="rm" onclick="chQ(${l.idx},0)">إزالة</button>
     </div></div>`).join('');
   const cp = getCoupon();
-  return `<div class="wrap page">
+  return `<div class="wrap page pagepad">
     <h1>السلة</h1><div class="sub">${t.qty} قطعة</div>
     ${items}
     <div class="sum">
@@ -996,8 +1002,11 @@ function vCart(){
       <div id="pmsg">${cp?'<div class="ok">✓ الكود شغال — خصم '+money(t.couponOff)+'</div>':''}</div>
       ${cp?'<button class="rm" style="margin-top:8px" onclick="removeCoupon()">شيل الكود</button>':''}
     </div>
-    <a class="btn" href="#/checkout" style="margin-top:18px">إتمام الأوردر</a>
     <div style="text-align:center;margin-top:14px"><a href="#/" style="font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase">كمّل تسوق</a></div>
+  </div>
+  <div class="cartbar">
+    <div class="p">${money(t.total)}<small>الإجمالي · ${t.qty} قطعة</small></div>
+    <a class="btn" href="#/checkout">إتمام الأوردر</a>
   </div>`;
 }
 async function applyPromo(){
@@ -1674,7 +1683,7 @@ function vCheckout(){
   const t = totals(), cp = getCoupon();
   const items = L.map(l=>`<div class="li"><span>${esc(l.ar)} · ${l.ml} مل × ${l.qty}</span><span>${money(l.total)}</span></div>`).join('');
   const opts = GOVS.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
-  return `<div class="wrap page">
+  return `<div class="wrap page pagepad">
     <h1>الأوردر</h1><div class="sub">الدفع عند الاستلام</div>
     <form id="co" class="co" onsubmit="submitOrder(event)" novalidate>
       <div>
@@ -1694,7 +1703,6 @@ function vCheckout(){
         <div class="field" id="f-addr"><label>العنوان بالتفصيل</label><textarea id="addr" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></textarea><div class="err">اكتب العنوان بالتفصيل</div></div>
         <div class="field"><label>ملاحظات (اختياري)</label><input id="notes" placeholder="وقت مناسب للتوصيل…"></div>
         <div class="hp" aria-hidden="true"><label for="hp_note">ملاحظة</label><input id="hp_note" name="hp_note" type="text" tabindex="-1" autocomplete="off" value=""></div>
-        <button class="btn" type="submit" id="coBtn">تأكيد الأوردر</button>
         <p id="coErr" class="coerr"></p>
         <p style="font-size:10px;letter-spacing:.12em;color:var(--muted);text-align:center;margin:12px 0 0">بياناتك توصلنا على واتساب وتتسجل في سجل الطلبات.</p>
       </div>
@@ -1705,6 +1713,10 @@ function vCheckout(){
         ${cp?`<div class="li" style="color:#1f7a45"><span>خصم ${esc(cp.code)}</span><span>− ${money(t.couponOff)}</span></div>`:''}
         <div class="li"><span>الشحن</span><span id="shipCell">اختار المحافظة</span></div>
         <div class="tot"><span>الإجمالي</span><span id="grandCell">${money(t.goods)} + الشحن</span></div>
+      </div>
+      <div class="cartbar">
+        <div class="p"><span id="barTotal">${money(t.goods)} + الشحن</span><small>الإجمالي</small></div>
+        <button class="btn" type="submit" id="coBtn">تأكيد الأوردر</button>
       </div>
     </form>
   </div>`;
@@ -1731,8 +1743,9 @@ function updShip(){
   const fee = t.free ? 0 : (gov ? shipFee(gov) : null);
   const s = $('#shipCell'), g = $('#grandCell');
   if(!s || !g) return;
-  if(fee === null){ s.textContent = 'اختار المحافظة'; g.textContent = money(t.goods) + ' + الشحن'; }
-  else { s.textContent = fee === 0 ? 'مجاني' : money(fee); g.textContent = money(t.goods + fee); }
+  const bt = $('#barTotal');
+  if(fee === null){ s.textContent = 'اختار المحافظة'; g.textContent = money(t.goods) + ' + الشحن'; if(bt) bt.textContent = money(t.goods) + ' + الشحن'; }
+  else { s.textContent = fee === 0 ? 'مجاني' : money(fee); g.textContent = money(t.goods + fee); if(bt) bt.textContent = money(t.goods + fee); }
 }
 function validate(){
   const citySel = $('#city').value;
@@ -1957,7 +1970,7 @@ function render(){
   window.scrollTo(0,0);
   requestAnimationFrame(()=>{ app.style.transition='opacity .45s cubic-bezier(.22,.61,.36,1)'; app.style.opacity='1'; });
   document.body.classList.toggle('onprod', h.startsWith('#/p/'));
-  document.body.classList.toggle('hasbuybar', !!document.querySelector('.buybar'));
+  document.body.classList.toggle('hasbuybar', !!document.querySelector('.buybar, .cartbar'));
   document.body.classList.toggle('onflow', h==='#/cart'||h==='#/checkout'||h.startsWith('#/done/'));
   document.body.classList.toggle('onadm', h==='#/admin');
   paint(); initReveal(); onScroll();
@@ -2906,7 +2919,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270114e';
+  var BUILD = '20270114f';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
