@@ -373,10 +373,12 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 .adm .oa .mini{text-align:center;text-decoration:none;color:var(--ink)}
 body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
 /* ---------- chat bot ---------- */
-.bot-fab{position:fixed;inset-inline-end:16px;bottom:86px;z-index:90;width:52px;height:52px;border-radius:50%;
+.bot-fab{position:fixed;inset-inline-end:16px;bottom:14px;z-index:90;width:52px;height:52px;border-radius:50%;
   background:var(--ink);color:var(--gold2);display:grid;place-items:center;box-shadow:0 8px 24px rgba(18,16,14,.3);
   border:1px solid rgba(216,180,114,.55);transition:transform .25s var(--ease)}
 .bot-fab:active{transform:scale(.94)}
+body.hasbuybar .bot-fab{bottom:86px}
+@media(max-width:759px){ footer.site{padding-bottom:104px} .pd{padding-bottom:104px} }
 .bot-fab .ping{position:absolute;top:3px;inset-inline-start:3px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:1px solid var(--ivory)}
 .bot-panel{position:fixed;inset-inline:0;bottom:0;z-index:95;background:var(--ivory);border-top:1px solid var(--line);
   box-shadow:0 -14px 44px rgba(18,16,14,.2);display:flex;flex-direction:column;height:min(84vh,680px);
@@ -879,7 +881,7 @@ function vProduct(slug){
       </div>
       <div class="pinfo">
         <span class="lbl">${esc(p.brand)}</span>
-        <h1>${esc(p.ar)}</h1>
+        <h1>${esc(p.slug===KIT_SLUG? KIT_NAME : p.ar)}</h1>
         ${p.slug===KIT_SLUG? '' : `<div class="en">${esc(p.en)}</div>`}
         <div style="margin-top:10px"><span class="chip">${catOf(p)}</span></div>
         <div class="price">
@@ -1955,6 +1957,7 @@ function render(){
   window.scrollTo(0,0);
   requestAnimationFrame(()=>{ app.style.transition='opacity .45s cubic-bezier(.22,.61,.36,1)'; app.style.opacity='1'; });
   document.body.classList.toggle('onprod', h.startsWith('#/p/'));
+  document.body.classList.toggle('hasbuybar', !!document.querySelector('.buybar'));
   document.body.classList.toggle('onflow', h==='#/cart'||h==='#/checkout'||h.startsWith('#/done/'));
   document.body.classList.toggle('onadm', h==='#/admin');
   paint(); initReveal(); onScroll();
@@ -2903,7 +2906,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270114d';
+  var BUILD = '20270114e';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
