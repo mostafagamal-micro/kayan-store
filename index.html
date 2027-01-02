@@ -356,6 +356,8 @@ footer.site .cr{border-top:1px solid rgba(246,241,231,.14);margin-top:34px;paddi
 .kitb h2{font-family:var(--serif);font-size:clamp(24px,7vw,34px);line-height:1.35;margin:10px 0 10px;color:var(--ivory)}
 .kitb p{font-size:13.5px;line-height:1.85;color:#E7DFD1;margin:0 0 18px}
 .kitb .btn{display:inline-block;background:var(--gold);color:#12100E;padding:14px 34px;font-size:12px;letter-spacing:.14em;border:none}
+.kitstrip{position:absolute;bottom:54px;left:16px;right:16px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid rgba(216,180,114,.65);background:rgba(18,16,14,.55);backdrop-filter:blur(8px);color:#F6F1E7;font-size:11.5px;letter-spacing:.02em}
+.kitstrip b{color:#D8B472;font-weight:600;white-space:nowrap}
 .kitnote{font-size:12px;line-height:1.8;color:#6f665c;margin-top:12px;padding:10px 12px;border:1px dashed var(--gold);background:#FBF7EF}
 .adm .oa select{padding:9px 8px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;border-radius:2px;width:100%}
 .adm .oa .mini{text-align:center;text-decoration:none;color:var(--ink)}
@@ -787,6 +789,7 @@ function vHome(){
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       </a>
     </div>
+    <a class="kitstrip" href="#/p/kayan-discovery">كشف كيان · ٥ عينات بـ١٥٠ ج.م <b>اطلب الكشف ←</b></a>
     <span class="scroll">SCROLL</span>
   </section>
 
@@ -2764,7 +2767,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270109b';
+  var BUILD = '20270109c';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
