@@ -358,6 +358,7 @@ body.onadm header.site{background:var(--ivory);border-bottom-color:var(--line)}
 .bcard i{font-style:normal;font-size:10.5px;letter-spacing:.06em;color:var(--muted)}
 .bcard span{display:block;font-size:11.5px;color:#4a443d;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bcard button{font-size:11px;padding:8px 11px;background:var(--ink);color:var(--ivory);border-radius:8px;white-space:nowrap;flex:none}
+.bcard .bi u{display:block;font-style:normal;text-decoration:none;font-size:10.5px;line-height:1.45;color:#6f665c;margin-top:3px}
 .bsz{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .bsz button{font-size:11px;padding:7px 10px;border:1px solid var(--line);background:#fff;border-radius:8px}
 .bot-in{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--ivory2)}
@@ -1618,7 +1619,7 @@ const BOT = {
   msgs:[], chips:[], step:'idle',
   q:{cat:'',budget:0,occ:'',fam:[],brand:'',raw:''},
   results:[], shown:0, pick:null, size:null, order:null,
-  ai:{ on:true, sid:'s'+Math.random().toString(36).slice(2)+Date.now().toString(36), count:0, cap:30, busy:false, hist:[] }
+  ai:{ on:true, sid:'s'+Math.random().toString(36).slice(2)+Date.now().toString(36), count:0, cap:30, busy:false, hist:[], seen:[] }
 };
 
 /* ---------- نصوص مساعدة ---------- */
@@ -2023,11 +2024,12 @@ function bReset(){
   BOT.step='idle'; BOT.pick=null; BOT.size=null; BOT.order=null; BOT.results=[]; BOT.shown=0;
   BOT.q={cat:'',budget:0,occ:'',fam:[],brand:'',raw:''};
 }
-function bCard(p, ml){
+function bCard(p, ml, why){
   const sizes = p.sizes.slice().sort(function(a,b){ return a.ml-b.ml; });
   const s = (ml && sizes.filter(function(x){ return x.ml===ml; })[0]) || sizes[0];
+  const note = why ? '<u>'+esc(why)+'</u>' : '';
   return '<div class="bcard"><img src="'+esc(p.img)+'" alt=""><div class="bi"><b>'+esc(p.ar)+'</b>'+(bBrandAr(p)===p.ar?'':'<i>'+esc(bBrandAr(p))+'</i>')+
-    '<span>'+ar(s.ml)+' مل · '+bmoney(s.price)+'</span></div>'+
+    '<span>'+ar(s.ml)+' مل · '+bmoney(s.price)+'</span>'+note+'</div>'+
     '<button type="button" data-act="size" data-slug="'+esc(p.slug)+'" data-ml="'+s.ml+'">اختار</button></div>';
 }
 function bShowResults(list, budgetMiss, q){
@@ -2182,7 +2184,7 @@ async function bAskAI(text){
   var ok = false;
   try{
     var r = await fetch(ORDER_ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ action:'chat', sid:BOT.ai.sid, messages:BOT.ai.hist, cart:Cart.read(), step:BOT.step }) });
+      body: JSON.stringify({ action:'chat', sid:BOT.ai.sid, messages:BOT.ai.hist, cart:Cart.read(), step:BOT.step, seen:BOT.ai.seen }) });
     var j = await r.json();
     clearTimeout(t); bTypingOff(typing);
     if(!j || !j.ok || !j.reply) throw new Error('ai-fail');
@@ -2190,7 +2192,7 @@ async function bAskAI(text){
     BOT.ai.hist.push({role:'model', text:j.reply});
     bSay(j.reply);
     if(j.picks && j.picks.length){
-      var picks = j.picks.map(function(x){ var p = bySlug(x.slug); return p ? {p:p, ml:Number(x.ml)||0} : null; }).filter(Boolean);
+      var picks = j.picks.map(function(x){ var p = bySlug(x.slug); return p ? {p:p, ml:Number(x.ml)||0, why:String(x.why||'')} : null; }).filter(Boolean);
       var bud = (bUnderstand(text).budget) || 0;
       if(bud){
         var inb = picks.filter(function(x){
@@ -2200,9 +2202,10 @@ async function bAskAI(text){
         if(inb.length) picks = inb;
       }
       if(picks.length){
-        BOT.mlmap = {}; picks.forEach(function(x){ BOT.mlmap[x.p.slug] = x.ml; });
+        BOT.mlmap = {}; picks.forEach(function(x){ BOT.mlmap[x.p.slug] = x.ml; BOT.ai.seen.push(x.p.slug); });
+        if(BOT.ai.seen.length > 40) BOT.ai.seen = BOT.ai.seen.slice(-40);
         BOT.results = picks.map(function(x){ return x.p; }); BOT.shown = picks.length;
-        bPush('bot', picks.map(function(x){ return bCard(x.p, x.ml); }).join(''));
+        bPush('bot', picks.map(function(x){ return bCard(x.p, x.ml, x.why); }).join(''));
         BOT.step = 'choose';
         bSetChips(j.intent==='order' ? [{label:'أيوه كمّل'},{label:'شوف غيرهم'},{label:'السلة'}] : [{label:'شوف غيرهم'},{label:'السلة'}]);
       }
@@ -2268,7 +2271,10 @@ function bChooseCmd(t){
     if(list[0]){ bSize(list[0].slug, (BOT.mlmap && BOT.mlmap[list[0].slug]) || 0); return true; }
   }
   if(/غالي|غاليه|غالية|مش عاجبني|مش حلوه|مش عاجب|ارخص/.test(t)){ bCheaper(); return true; }
-  if(/اللي بعده|بعده|حاجه تانيه|حاجه تانية|وريني كمان|كمان|غيرهم|غير|وريني|تاني/.test(t)){ bMore(); return true; }
+  if(/اللي بعده|بعده|حاجه تانيه|حاجه تانية|وريني كمان|كمان|غيرهم|غير|وريني|تاني/.test(t)){
+    if(BOT.ai.on && BOT.ai.count < BOT.ai.cap && !BOT.ai.busy){ bAskAI('شوف غيرهم — عايز عطور تانية مختلفة عن اللي عرضتها'); return true; }
+    bMore(); return true;
+  }
   if(/^تمام$|^ماشي$|^اوك$|^اوكي$/.test(t)){ bSay('دوس «اختار» على اللي عجبك، أو قولّي «الأول» أو «التاني».'); return true; }
   return false;
 }
@@ -2438,7 +2444,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270104a';
+  var BUILD = '20270105a';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
