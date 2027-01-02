@@ -2577,7 +2577,7 @@ async function bAskAI(text){
   if(!ok) bRules(text);
 }
 /* ---------- الموجّه: آلة حالة ثابتة ---------- */
-const BOT_FUNNEL = ['size','confirmAdd','askName','askPhone','askGov','askCity','askCityFree','askAddr','confirmOrder','edit'];
+const BOT_FUNNEL = ['size','confirmAdd','askName','askPhone','askGov','askCity','askCityFree','askAddr','confirmOrder','edit','kitq','kitpref'];
 
 function bNum(v){
   const d = String(v==null?'':v).replace(/[٠-٩]/g, function(c){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)); }).replace(/[^0-9]/g,'');
@@ -2895,7 +2895,7 @@ else bBuild();
 
 /* ---------- تحديث النسخة للناس على طول ---------- */
 (function(){
-  var BUILD = '20270112a';
+  var BUILD = '20270112c';
   try{ window.KAYAN_BUILD = BUILD; }catch(e){}
   try{
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
